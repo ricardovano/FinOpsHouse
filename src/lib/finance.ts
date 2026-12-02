@@ -206,11 +206,14 @@ export async function getDashboardData(householdId: string, month: string) {
   );
 
   const accountsWithBalance = accounts
-    .map((account) => ({
-      ...account,
-      balanceCents:
-        account.openingBalanceCents + (balanceByAccount.get(account.id) ?? 0),
-    }))
+    .map((account) => {
+      const movementCents =
+        account.openingBalanceCents + (balanceByAccount.get(account.id) ?? 0);
+      return {
+        ...account,
+        balanceCents: account.externalBalanceCents ?? movementCents,
+      };
+    })
     .sort(
       (a, b) =>
         ACCOUNT_ORDER[a.type] - ACCOUNT_ORDER[b.type] ||
@@ -387,7 +390,10 @@ export async function getTransactionsPage(
     ];
   }
 
-  const totalsWhere: Prisma.TransactionWhereInput = { ...where };
+  const totalsWhere: Prisma.TransactionWhereInput = {
+    ...where,
+    status: "POSTED",
+  };
   if (filters.kind === "transfer") {
     totalsWhere.category = { kind: "TRANSFER" };
   } else {
@@ -598,10 +604,11 @@ export async function getAccountsData(householdId: string) {
 
   const items = accounts.map((account) => {
     const stats = balanceByAccount.get(account.id);
+    const movementCents =
+      account.openingBalanceCents + (stats?.movementCents ?? 0);
     return {
       ...account,
-      balanceCents:
-        account.openingBalanceCents + (stats?.movementCents ?? 0),
+      balanceCents: account.externalBalanceCents ?? movementCents,
       transactionCount: stats?.count ?? 0,
       lastTransactionAt: stats?.lastTransactionAt ?? null,
     };

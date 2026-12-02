@@ -64,3 +64,11 @@ export const ImportSource = {
 } as const
 
 export type ImportSource = (typeof ImportSource)[keyof typeof ImportSource]
+
+
+export const ConnectionStatus = {
+  ACTIVE: 'ACTIVE',
+  ERROR: 'ERROR'
+} as const
+
+export type ConnectionStatus = (typeof ConnectionStatus)[keyof typeof ConnectionStatus]

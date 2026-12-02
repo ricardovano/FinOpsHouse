@@ -56,6 +56,7 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Account: 'Account',
+  BankConnection: 'BankConnection',
   Category: 'Category',
   Transaction: 'Transaction',
   Budget: 'Budget',
@@ -133,10 +134,30 @@ export const AccountScalarFieldEnum = {
   openingBalanceCents: 'openingBalanceCents',
   archived: 'archived',
   lastImportAt: 'lastImportAt',
+  externalBalanceCents: 'externalBalanceCents',
+  externalBalanceAt: 'externalBalanceAt',
   createdAt: 'createdAt'
 } as const
 
 export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+
+
+export const BankConnectionScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  accountId: 'accountId',
+  provider: 'provider',
+  providerItemId: 'providerItemId',
+  providerAccountId: 'providerAccountId',
+  institutionName: 'institutionName',
+  status: 'status',
+  lastSyncAt: 'lastSyncAt',
+  lastSyncError: 'lastSyncError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BankConnectionScalarFieldEnum = (typeof BankConnectionScalarFieldEnum)[keyof typeof BankConnectionScalarFieldEnum]
 
 
 export const CategoryScalarFieldEnum = {

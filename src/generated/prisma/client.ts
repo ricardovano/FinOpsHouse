@@ -67,6 +67,11 @@ export type Session = Prisma.SessionModel
  */
 export type Account = Prisma.AccountModel
 /**
+ * Model BankConnection
+ * Vínculo entre uma conta do provedor (ex.: Pluggy/Meu Pluggy) e uma conta local.
+ */
+export type BankConnection = Prisma.BankConnectionModel
+/**
  * Model Category
  * 
  */

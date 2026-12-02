@@ -241,6 +241,15 @@ export default async function AccountsPage() {
                         </span>
                       </>
                     ) : null}
+                    {account.externalBalanceAt ? (
+                      <>
+                        <span className="text-muted/40">·</span>
+                        <span>
+                          Saldo do banco em{" "}
+                          {formatDateBR(account.externalBalanceAt)}
+                        </span>
+                      </>
+                    ) : null}
                   </div>
                 </div>
 

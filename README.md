@@ -95,7 +95,7 @@ prisma.config.ts         # configuração do Prisma CLI
 - Valores são **inteiros em centavos**. Negativo = saída, positivo = entrada.
 - Datas de transação são normalizadas para **meia-noite UTC**; o mês corrente é calculado no fuso `America/Sao_Paulo`.
 - **Transferências** entram no saldo das contas, mas ficam fora de receita, despesa e taxa de poupança. O filtro usa a categoria com `kind = TRANSFER`.
-- O saldo de uma conta é `openingBalanceCents + soma das transações`.
+- O saldo de uma conta é `openingBalanceCents + soma das transações`, exceto em contas conectadas por Open Finance, que usam o saldo informado pelo banco (`externalBalanceCents`).
 - Limites de orçamento são por categoria e por mês (chave única `categoryId + month`).
 
 ## Importação de extratos
@@ -121,6 +121,35 @@ Categorização automática:
 - Depois, a primeira regra ativa que combinar (menor `priority` primeiro).
 - Regras aceitam `CONTAINS`, `STARTS_WITH` e `REGEX`, com texto normalizado (sem acentos e sem caixa).
 
+## Open Finance com Meu Pluggy
+
+O portal lê contas de Itaú, Nubank e outras instituições pela API oficial da [Pluggy](https://pluggy.ai), usando o plano gratuito **Meu Pluggy** (uso pessoal, até 5 conexões do mesmo titular).
+
+O vínculo é feito **fora do portal**:
+
+1. Crie a conta gratuita em [meu.pluggy.ai](https://meu.pluggy.ai) e conecte seus bancos.
+2. No [dashboard.pluggy.ai](https://dashboard.pluggy.ai), crie uma aplicação e copie **Client ID** e **Client Secret**.
+3. Ative o conector **MeuPluggy** nessa aplicação e autorize cada banco já conectado.
+4. Copie o `itemId` de cada conexão e cole em **Conexões** (`/connections`) no portal.
+
+Configure as credenciais no `.env` e reinicie o servidor:
+
+```bash
+PLUGGY_CLIENT_ID="..."
+PLUGGY_CLIENT_SECRET="..."
+```
+
+Como funciona:
+
+- `POST /api/pluggy/link` valida o `itemId`, cria a conta local e o `BankConnection`, e dispara a primeira sincronização (365 dias).
+- `POST /api/pluggy/sync` sincroniza uma conexão (`connectionId`) ou todas. Não há webhook: a atualização é sob demanda pelo botão **Sincronizar**.
+- A sincronização incremental busca o que chegou recentemente (`createdAtFrom` de 7 dias) e relê os últimos 45 dias para refletir `PENDING → POSTED`.
+- Em cartão de crédito, compras da fatura aberta entram como **Pendente**; em conta corrente, `PENDING` (agendamentos futuros) é ignorado.
+- O saldo exibido vem do banco (`externalBalanceCents`); no cartão, a dívida é armazenada como valor negativo.
+- Desconectar remove apenas o vínculo; contas e transações já importadas continuam no histórico.
+
+O plano gratuito não expõe `GET /v2/items` (listagem opt-in), por isso o `itemId` é informado manualmente. Categorização automática da Pluggy é recurso pago e normalmente vem nula — as regras da casa continuam valendo.
+
 ## Tempo real
 
 As mutações publicam eventos em um `EventEmitter` interno. O endpoint `/api/events` expõe um stream SSE por casa, e o componente `LiveSync` chama `router.refresh()` quando algo muda. É a base para futuras integrações que empurram dados (API/MCP/Open Finance).
@@ -141,13 +170,13 @@ As mutações publicam eventos em um `EventEmitter` interno. O endpoint `/api/ev
 npm test
 ```
 
-Cobrem dinheiro (`parseAmountToCents`, formatação), calendário, regras de categorização, totais financeiros e os adapters OFX/CSV (datas, valores, deduplicação e avisos).
+Cobrem dinheiro (`parseAmountToCents`, formatação), calendário, regras de categorização, totais financeiros, os adapters OFX/CSV e o mapeamento da Pluggy (sinal de cartão, datas, `PENDING`, `externalId` e saldo).
 
 ## Roadmap
 
 - Ingestão via API autenticada e webhooks.
 - Servidor MCP para agentes financeiros consultarem e lançarem dados.
-- Open Finance com consentimento, sincronização incremental e conciliação.
+- Open Finance: agendamento automático da sincronização (hoje sob demanda) e conciliação de transferências internas.
 - Metas com projeção automática e alertas de orçamento.
 - Relatórios exportáveis (CSV/PDF) e fechamento mensal.
 - Migração opcional de SQLite para Postgres (o schema já está preparado para relacionamentos e índices).
@@ -155,6 +184,8 @@ Cobrem dinheiro (`parseAmountToCents`, formatação), calendário, regras de cat
 ## Limitações conhecidas
 
 - O MVP usa SQLite local; não há multiusuário concorrente de larga escala.
-- A importação é por arquivo, sem agendamento.
+- A importação por arquivo é manual; a sincronização Open Finance é sob demanda (sem webhook/agendador).
+- O Meu Pluggy limita a 5 conexões do mesmo titular e não expõe a listagem de itens (`GET /v2/items`).
+- Reconectar um banco no Meu Pluggy gera novos IDs de transação; o MVP não faz conciliação por atributos nesse caso.
 - O SSE é local ao processo; em múltiplas instâncias seria necessário um broker (ex.: Redis).
 - `npm audit` pode acusar uma dependência de desenvolvimento do CLI do Prisma; não afeta o runtime.

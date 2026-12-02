@@ -377,6 +377,11 @@ export default async function TransactionsPage({
                                 {transaction.notes}
                               </p>
                             ) : null}
+                            {transaction.status === "PENDING" ? (
+                              <span className="mt-0.5 inline-flex">
+                                <Badge tone="warn">Pendente</Badge>
+                              </span>
+                            ) : null}
                           </div>
                         </div>
                       </td>

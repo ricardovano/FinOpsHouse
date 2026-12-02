@@ -28,10 +28,12 @@ export type AggregateAccount = {
 
 export type AccountAvgAggregateOutputType = {
   openingBalanceCents: number | null
+  externalBalanceCents: number | null
 }
 
 export type AccountSumAggregateOutputType = {
   openingBalanceCents: number | null
+  externalBalanceCents: number | null
 }
 
 export type AccountMinAggregateOutputType = {
@@ -45,6 +47,8 @@ export type AccountMinAggregateOutputType = {
   openingBalanceCents: number | null
   archived: boolean | null
   lastImportAt: Date | null
+  externalBalanceCents: number | null
+  externalBalanceAt: Date | null
   createdAt: Date | null
 }
 
@@ -59,6 +63,8 @@ export type AccountMaxAggregateOutputType = {
   openingBalanceCents: number | null
   archived: boolean | null
   lastImportAt: Date | null
+  externalBalanceCents: number | null
+  externalBalanceAt: Date | null
   createdAt: Date | null
 }
 
@@ -73,6 +79,8 @@ export type AccountCountAggregateOutputType = {
   openingBalanceCents: number
   archived: number
   lastImportAt: number
+  externalBalanceCents: number
+  externalBalanceAt: number
   createdAt: number
   _all: number
 }
@@ -80,10 +88,12 @@ export type AccountCountAggregateOutputType = {
 
 export type AccountAvgAggregateInputType = {
   openingBalanceCents?: true
+  externalBalanceCents?: true
 }
 
 export type AccountSumAggregateInputType = {
   openingBalanceCents?: true
+  externalBalanceCents?: true
 }
 
 export type AccountMinAggregateInputType = {
@@ -97,6 +107,8 @@ export type AccountMinAggregateInputType = {
   openingBalanceCents?: true
   archived?: true
   lastImportAt?: true
+  externalBalanceCents?: true
+  externalBalanceAt?: true
   createdAt?: true
 }
 
@@ -111,6 +123,8 @@ export type AccountMaxAggregateInputType = {
   openingBalanceCents?: true
   archived?: true
   lastImportAt?: true
+  externalBalanceCents?: true
+  externalBalanceAt?: true
   createdAt?: true
 }
 
@@ -125,6 +139,8 @@ export type AccountCountAggregateInputType = {
   openingBalanceCents?: true
   archived?: true
   lastImportAt?: true
+  externalBalanceCents?: true
+  externalBalanceAt?: true
   createdAt?: true
   _all?: true
 }
@@ -226,6 +242,8 @@ export type AccountGroupByOutputType = {
   openingBalanceCents: number
   archived: boolean
   lastImportAt: Date | null
+  externalBalanceCents: number | null
+  externalBalanceAt: Date | null
   createdAt: Date
   _count: AccountCountAggregateOutputType | null
   _avg: AccountAvgAggregateOutputType | null
@@ -263,11 +281,14 @@ export type AccountWhereInput = {
   openingBalanceCents?: Prisma.IntFilter<"Account"> | number
   archived?: Prisma.BoolFilter<"Account"> | boolean
   lastImportAt?: Prisma.DateTimeNullableFilter<"Account"> | Date | string | null
+  externalBalanceCents?: Prisma.IntNullableFilter<"Account"> | number | null
+  externalBalanceAt?: Prisma.DateTimeNullableFilter<"Account"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
   household?: Prisma.XOR<Prisma.HouseholdScalarRelationFilter, Prisma.HouseholdWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   imports?: Prisma.ImportBatchListRelationFilter
   goals?: Prisma.GoalListRelationFilter
+  connection?: Prisma.XOR<Prisma.BankConnectionNullableScalarRelationFilter, Prisma.BankConnectionWhereInput> | null
 }
 
 export type AccountOrderByWithRelationInput = {
@@ -281,11 +302,14 @@ export type AccountOrderByWithRelationInput = {
   openingBalanceCents?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   lastImportAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalBalanceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalBalanceAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   household?: Prisma.HouseholdOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
   imports?: Prisma.ImportBatchOrderByRelationAggregateInput
   goals?: Prisma.GoalOrderByRelationAggregateInput
+  connection?: Prisma.BankConnectionOrderByWithRelationInput
 }
 
 export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -302,11 +326,14 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   openingBalanceCents?: Prisma.IntFilter<"Account"> | number
   archived?: Prisma.BoolFilter<"Account"> | boolean
   lastImportAt?: Prisma.DateTimeNullableFilter<"Account"> | Date | string | null
+  externalBalanceCents?: Prisma.IntNullableFilter<"Account"> | number | null
+  externalBalanceAt?: Prisma.DateTimeNullableFilter<"Account"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
   household?: Prisma.XOR<Prisma.HouseholdScalarRelationFilter, Prisma.HouseholdWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   imports?: Prisma.ImportBatchListRelationFilter
   goals?: Prisma.GoalListRelationFilter
+  connection?: Prisma.XOR<Prisma.BankConnectionNullableScalarRelationFilter, Prisma.BankConnectionWhereInput> | null
 }, "id">
 
 export type AccountOrderByWithAggregationInput = {
@@ -320,6 +347,8 @@ export type AccountOrderByWithAggregationInput = {
   openingBalanceCents?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   lastImportAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalBalanceCents?: Prisma.SortOrderInput | Prisma.SortOrder
+  externalBalanceAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AccountCountOrderByAggregateInput
   _avg?: Prisma.AccountAvgOrderByAggregateInput
@@ -342,6 +371,8 @@ export type AccountScalarWhereWithAggregatesInput = {
   openingBalanceCents?: Prisma.IntWithAggregatesFilter<"Account"> | number
   archived?: Prisma.BoolWithAggregatesFilter<"Account"> | boolean
   lastImportAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
+  externalBalanceCents?: Prisma.IntNullableWithAggregatesFilter<"Account"> | number | null
+  externalBalanceAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Account"> | Date | string
 }
 
@@ -355,11 +386,14 @@ export type AccountCreateInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   household: Prisma.HouseholdCreateNestedOneWithoutAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   imports?: Prisma.ImportBatchCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionCreateNestedOneWithoutAccountInput
 }
 
 export type AccountUncheckedCreateInput = {
@@ -373,10 +407,13 @@ export type AccountUncheckedCreateInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
   imports?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionUncheckedCreateNestedOneWithoutAccountInput
 }
 
 export type AccountUpdateInput = {
@@ -389,11 +426,14 @@ export type AccountUpdateInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   household?: Prisma.HouseholdUpdateOneRequiredWithoutAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   imports?: Prisma.ImportBatchUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateInput = {
@@ -407,10 +447,13 @@ export type AccountUncheckedUpdateInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
   imports?: Prisma.ImportBatchUncheckedUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUncheckedUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountCreateManyInput = {
@@ -424,6 +467,8 @@ export type AccountCreateManyInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -437,6 +482,8 @@ export type AccountUpdateManyMutationInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -451,6 +498,8 @@ export type AccountUncheckedUpdateManyInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -475,11 +524,14 @@ export type AccountCountOrderByAggregateInput = {
   openingBalanceCents?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   lastImportAt?: Prisma.SortOrder
+  externalBalanceCents?: Prisma.SortOrder
+  externalBalanceAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type AccountAvgOrderByAggregateInput = {
   openingBalanceCents?: Prisma.SortOrder
+  externalBalanceCents?: Prisma.SortOrder
 }
 
 export type AccountMaxOrderByAggregateInput = {
@@ -493,6 +545,8 @@ export type AccountMaxOrderByAggregateInput = {
   openingBalanceCents?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   lastImportAt?: Prisma.SortOrder
+  externalBalanceCents?: Prisma.SortOrder
+  externalBalanceAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -507,11 +561,14 @@ export type AccountMinOrderByAggregateInput = {
   openingBalanceCents?: Prisma.SortOrder
   archived?: Prisma.SortOrder
   lastImportAt?: Prisma.SortOrder
+  externalBalanceCents?: Prisma.SortOrder
+  externalBalanceAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type AccountSumOrderByAggregateInput = {
   openingBalanceCents?: Prisma.SortOrder
+  externalBalanceCents?: Prisma.SortOrder
 }
 
 export type AccountScalarRelationFilter = {
@@ -578,6 +635,28 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type AccountCreateNestedOneWithoutConnectionInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutConnectionInput, Prisma.AccountUncheckedCreateWithoutConnectionInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutConnectionInput
+  connect?: Prisma.AccountWhereUniqueInput
+}
+
+export type AccountUpdateOneRequiredWithoutConnectionNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountCreateWithoutConnectionInput, Prisma.AccountUncheckedCreateWithoutConnectionInput>
+  connectOrCreate?: Prisma.AccountCreateOrConnectWithoutConnectionInput
+  upsert?: Prisma.AccountUpsertWithoutConnectionInput
+  connect?: Prisma.AccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountUpdateToOneWithWhereWithoutConnectionInput, Prisma.AccountUpdateWithoutConnectionInput>, Prisma.AccountUncheckedUpdateWithoutConnectionInput>
+}
+
 export type AccountCreateNestedOneWithoutTransactionsInput = {
   create?: Prisma.XOR<Prisma.AccountCreateWithoutTransactionsInput, Prisma.AccountUncheckedCreateWithoutTransactionsInput>
   connectOrCreate?: Prisma.AccountCreateOrConnectWithoutTransactionsInput
@@ -632,10 +711,13 @@ export type AccountCreateWithoutHouseholdInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   imports?: Prisma.ImportBatchCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionCreateNestedOneWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutHouseholdInput = {
@@ -648,10 +730,13 @@ export type AccountUncheckedCreateWithoutHouseholdInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
   imports?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionUncheckedCreateNestedOneWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutHouseholdInput = {
@@ -693,7 +778,101 @@ export type AccountScalarWhereInput = {
   openingBalanceCents?: Prisma.IntFilter<"Account"> | number
   archived?: Prisma.BoolFilter<"Account"> | boolean
   lastImportAt?: Prisma.DateTimeNullableFilter<"Account"> | Date | string | null
+  externalBalanceCents?: Prisma.IntNullableFilter<"Account"> | number | null
+  externalBalanceAt?: Prisma.DateTimeNullableFilter<"Account"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
+}
+
+export type AccountCreateWithoutConnectionInput = {
+  id?: string
+  name: string
+  institution?: string | null
+  type: $Enums.AccountType
+  currency?: string
+  color?: string
+  openingBalanceCents?: number
+  archived?: boolean
+  lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
+  createdAt?: Date | string
+  household: Prisma.HouseholdCreateNestedOneWithoutAccountsInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
+  imports?: Prisma.ImportBatchCreateNestedManyWithoutAccountInput
+  goals?: Prisma.GoalCreateNestedManyWithoutAccountInput
+}
+
+export type AccountUncheckedCreateWithoutConnectionInput = {
+  id?: string
+  householdId: string
+  name: string
+  institution?: string | null
+  type: $Enums.AccountType
+  currency?: string
+  color?: string
+  openingBalanceCents?: number
+  archived?: boolean
+  lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
+  createdAt?: Date | string
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
+  imports?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutAccountInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutAccountInput
+}
+
+export type AccountCreateOrConnectWithoutConnectionInput = {
+  where: Prisma.AccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountCreateWithoutConnectionInput, Prisma.AccountUncheckedCreateWithoutConnectionInput>
+}
+
+export type AccountUpsertWithoutConnectionInput = {
+  update: Prisma.XOR<Prisma.AccountUpdateWithoutConnectionInput, Prisma.AccountUncheckedUpdateWithoutConnectionInput>
+  create: Prisma.XOR<Prisma.AccountCreateWithoutConnectionInput, Prisma.AccountUncheckedCreateWithoutConnectionInput>
+  where?: Prisma.AccountWhereInput
+}
+
+export type AccountUpdateToOneWithWhereWithoutConnectionInput = {
+  where?: Prisma.AccountWhereInput
+  data: Prisma.XOR<Prisma.AccountUpdateWithoutConnectionInput, Prisma.AccountUncheckedUpdateWithoutConnectionInput>
+}
+
+export type AccountUpdateWithoutConnectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  household?: Prisma.HouseholdUpdateOneRequiredWithoutAccountsNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
+  imports?: Prisma.ImportBatchUpdateManyWithoutAccountNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutAccountNestedInput
+}
+
+export type AccountUncheckedUpdateWithoutConnectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  householdId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
+  archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
+  imports?: Prisma.ImportBatchUncheckedUpdateManyWithoutAccountNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutTransactionsInput = {
@@ -706,10 +885,13 @@ export type AccountCreateWithoutTransactionsInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   household: Prisma.HouseholdCreateNestedOneWithoutAccountsInput
   imports?: Prisma.ImportBatchCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionCreateNestedOneWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutTransactionsInput = {
@@ -723,9 +905,12 @@ export type AccountUncheckedCreateWithoutTransactionsInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   imports?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionUncheckedCreateNestedOneWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutTransactionsInput = {
@@ -754,10 +939,13 @@ export type AccountUpdateWithoutTransactionsInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   household?: Prisma.HouseholdUpdateOneRequiredWithoutAccountsNestedInput
   imports?: Prisma.ImportBatchUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutTransactionsInput = {
@@ -771,9 +959,12 @@ export type AccountUncheckedUpdateWithoutTransactionsInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   imports?: Prisma.ImportBatchUncheckedUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUncheckedUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutGoalsInput = {
@@ -786,10 +977,13 @@ export type AccountCreateWithoutGoalsInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   household: Prisma.HouseholdCreateNestedOneWithoutAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   imports?: Prisma.ImportBatchCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionCreateNestedOneWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutGoalsInput = {
@@ -803,9 +997,12 @@ export type AccountUncheckedCreateWithoutGoalsInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
   imports?: Prisma.ImportBatchUncheckedCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionUncheckedCreateNestedOneWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutGoalsInput = {
@@ -834,10 +1031,13 @@ export type AccountUpdateWithoutGoalsInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   household?: Prisma.HouseholdUpdateOneRequiredWithoutAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   imports?: Prisma.ImportBatchUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutGoalsInput = {
@@ -851,9 +1051,12 @@ export type AccountUncheckedUpdateWithoutGoalsInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
   imports?: Prisma.ImportBatchUncheckedUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUncheckedUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountCreateWithoutImportsInput = {
@@ -866,10 +1069,13 @@ export type AccountCreateWithoutImportsInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   household: Prisma.HouseholdCreateNestedOneWithoutAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionCreateNestedOneWithoutAccountInput
 }
 
 export type AccountUncheckedCreateWithoutImportsInput = {
@@ -883,9 +1089,12 @@ export type AccountUncheckedCreateWithoutImportsInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutAccountInput
+  connection?: Prisma.BankConnectionUncheckedCreateNestedOneWithoutAccountInput
 }
 
 export type AccountCreateOrConnectWithoutImportsInput = {
@@ -914,10 +1123,13 @@ export type AccountUpdateWithoutImportsInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   household?: Prisma.HouseholdUpdateOneRequiredWithoutAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutImportsInput = {
@@ -931,9 +1143,12 @@ export type AccountUncheckedUpdateWithoutImportsInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUncheckedUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountCreateManyHouseholdInput = {
@@ -946,6 +1161,8 @@ export type AccountCreateManyHouseholdInput = {
   openingBalanceCents?: number
   archived?: boolean
   lastImportAt?: Date | string | null
+  externalBalanceCents?: number | null
+  externalBalanceAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -959,10 +1176,13 @@ export type AccountUpdateWithoutHouseholdInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   imports?: Prisma.ImportBatchUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateWithoutHouseholdInput = {
@@ -975,10 +1195,13 @@ export type AccountUncheckedUpdateWithoutHouseholdInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
   imports?: Prisma.ImportBatchUncheckedUpdateManyWithoutAccountNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutAccountNestedInput
+  connection?: Prisma.BankConnectionUncheckedUpdateOneWithoutAccountNestedInput
 }
 
 export type AccountUncheckedUpdateManyWithoutHouseholdInput = {
@@ -991,6 +1214,8 @@ export type AccountUncheckedUpdateManyWithoutHouseholdInput = {
   openingBalanceCents?: Prisma.IntFieldUpdateOperationsInput | number
   archived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastImportAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  externalBalanceCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  externalBalanceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1054,11 +1279,14 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   openingBalanceCents?: boolean
   archived?: boolean
   lastImportAt?: boolean
+  externalBalanceCents?: boolean
+  externalBalanceAt?: boolean
   createdAt?: boolean
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Account$transactionsArgs<ExtArgs>
   imports?: boolean | Prisma.Account$importsArgs<ExtArgs>
   goals?: boolean | Prisma.Account$goalsArgs<ExtArgs>
+  connection?: boolean | Prisma.Account$connectionArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
 
@@ -1073,6 +1301,8 @@ export type AccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   openingBalanceCents?: boolean
   archived?: boolean
   lastImportAt?: boolean
+  externalBalanceCents?: boolean
+  externalBalanceAt?: boolean
   createdAt?: boolean
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
@@ -1088,6 +1318,8 @@ export type AccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   openingBalanceCents?: boolean
   archived?: boolean
   lastImportAt?: boolean
+  externalBalanceCents?: boolean
+  externalBalanceAt?: boolean
   createdAt?: boolean
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
@@ -1103,15 +1335,18 @@ export type AccountSelectScalar = {
   openingBalanceCents?: boolean
   archived?: boolean
   lastImportAt?: boolean
+  externalBalanceCents?: boolean
+  externalBalanceAt?: boolean
   createdAt?: boolean
 }
 
-export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "householdId" | "name" | "institution" | "type" | "currency" | "color" | "openingBalanceCents" | "archived" | "lastImportAt" | "createdAt", ExtArgs["result"]["account"]>
+export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "householdId" | "name" | "institution" | "type" | "currency" | "color" | "openingBalanceCents" | "archived" | "lastImportAt" | "externalBalanceCents" | "externalBalanceAt" | "createdAt", ExtArgs["result"]["account"]>
 export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   household?: boolean | Prisma.HouseholdDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Account$transactionsArgs<ExtArgs>
   imports?: boolean | Prisma.Account$importsArgs<ExtArgs>
   goals?: boolean | Prisma.Account$goalsArgs<ExtArgs>
+  connection?: boolean | Prisma.Account$connectionArgs<ExtArgs>
   _count?: boolean | Prisma.AccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1128,6 +1363,7 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
     imports: Prisma.$ImportBatchPayload<ExtArgs>[]
     goals: Prisma.$GoalPayload<ExtArgs>[]
+    connection: Prisma.$BankConnectionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1140,6 +1376,11 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     openingBalanceCents: number
     archived: boolean
     lastImportAt: Date | null
+    /**
+     * Saldo informado pelo provedor (Open Finance), já no sinal do app.
+     */
+    externalBalanceCents: number | null
+    externalBalanceAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["account"]>
   composites: {}
@@ -1539,6 +1780,7 @@ export interface Prisma__AccountClient<T, Null = never, ExtArgs extends runtime.
   transactions<T extends Prisma.Account$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   imports<T extends Prisma.Account$importsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$importsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImportBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   goals<T extends Prisma.Account$goalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$goalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  connection<T extends Prisma.Account$connectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Account$connectionArgs<ExtArgs>>): Prisma.Prisma__BankConnectionClient<runtime.Types.Result.GetResult<Prisma.$BankConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1578,6 +1820,8 @@ export interface AccountFieldRefs {
   readonly openingBalanceCents: Prisma.FieldRef<"Account", 'Int'>
   readonly archived: Prisma.FieldRef<"Account", 'Boolean'>
   readonly lastImportAt: Prisma.FieldRef<"Account", 'DateTime'>
+  readonly externalBalanceCents: Prisma.FieldRef<"Account", 'Int'>
+  readonly externalBalanceAt: Prisma.FieldRef<"Account", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Account", 'DateTime'>
 }
     
@@ -2047,6 +2291,25 @@ export type Account$goalsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.GoalScalarFieldEnum | Prisma.GoalScalarFieldEnum[]
+}
+
+/**
+ * Account.connection
+ */
+export type Account$connectionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BankConnection
+   */
+  select?: Prisma.BankConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BankConnection
+   */
+  omit?: Prisma.BankConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BankConnectionInclude<ExtArgs> | null
+  where?: Prisma.BankConnectionWhereInput
 }
 
 /**

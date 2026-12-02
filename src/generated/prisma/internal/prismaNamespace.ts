@@ -402,6 +402,7 @@ export const ModelName = {
   User: 'User',
   Session: 'Session',
   Account: 'Account',
+  BankConnection: 'BankConnection',
   Category: 'Category',
   Transaction: 'Transaction',
   Budget: 'Budget',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "household" | "householdSetup" | "user" | "session" | "account" | "category" | "transaction" | "budget" | "goal" | "goalContribution" | "categorizationRule" | "importBatch"
+    modelProps: "household" | "householdSetup" | "user" | "session" | "account" | "bankConnection" | "category" | "transaction" | "budget" | "goal" | "goalContribution" | "categorizationRule" | "importBatch"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -795,6 +796,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AccountCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AccountCountAggregateOutputType> | number
+        }
+      }
+    }
+    BankConnection: {
+      payload: Prisma.$BankConnectionPayload<ExtArgs>
+      fields: Prisma.BankConnectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BankConnectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BankConnectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>
+        }
+        findFirst: {
+          args: Prisma.BankConnectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BankConnectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>
+        }
+        findMany: {
+          args: Prisma.BankConnectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>[]
+        }
+        create: {
+          args: Prisma.BankConnectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>
+        }
+        createMany: {
+          args: Prisma.BankConnectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BankConnectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>[]
+        }
+        delete: {
+          args: Prisma.BankConnectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>
+        }
+        update: {
+          args: Prisma.BankConnectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.BankConnectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BankConnectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BankConnectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.BankConnectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BankConnectionPayload>
+        }
+        aggregate: {
+          args: Prisma.BankConnectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBankConnection>
+        }
+        groupBy: {
+          args: Prisma.BankConnectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BankConnectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BankConnectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BankConnectionCountAggregateOutputType> | number
         }
       }
     }
@@ -1407,10 +1482,30 @@ export const AccountScalarFieldEnum = {
   openingBalanceCents: 'openingBalanceCents',
   archived: 'archived',
   lastImportAt: 'lastImportAt',
+  externalBalanceCents: 'externalBalanceCents',
+  externalBalanceAt: 'externalBalanceAt',
   createdAt: 'createdAt'
 } as const
 
 export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+
+
+export const BankConnectionScalarFieldEnum = {
+  id: 'id',
+  householdId: 'householdId',
+  accountId: 'accountId',
+  provider: 'provider',
+  providerItemId: 'providerItemId',
+  providerAccountId: 'providerAccountId',
+  institutionName: 'institutionName',
+  status: 'status',
+  lastSyncAt: 'lastSyncAt',
+  lastSyncError: 'lastSyncError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BankConnectionScalarFieldEnum = (typeof BankConnectionScalarFieldEnum)[keyof typeof BankConnectionScalarFieldEnum]
 
 
 export const CategoryScalarFieldEnum = {
@@ -1581,6 +1676,13 @@ export type EnumAccountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'ConnectionStatus'
+ */
+export type EnumConnectionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConnectionStatus'>
     
 
 
@@ -1774,6 +1876,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   session?: Prisma.SessionOmit
   account?: Prisma.AccountOmit
+  bankConnection?: Prisma.BankConnectionOmit
   category?: Prisma.CategoryOmit
   transaction?: Prisma.TransactionOmit
   budget?: Prisma.BudgetOmit

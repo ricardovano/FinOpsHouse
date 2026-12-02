@@ -6,6 +6,7 @@ const FINANCE_PATHS = [
   "/budgets",
   "/goals",
   "/accounts",
+  "/connections",
   "/import",
   "/categories",
   "/settings",

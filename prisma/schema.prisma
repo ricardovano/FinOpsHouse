@@ -46,6 +46,11 @@ enum ImportSource {
   MANUAL
 }
 
+enum ConnectionStatus {
+  ACTIVE
+  ERROR
+}
+
 model Household {
   id        String   @id @default(cuid())
   name      String
@@ -60,6 +65,7 @@ model Household {
   rules      CategorizationRule[]
   imports    ImportBatch[]
   setup      HouseholdSetup?
+  connections BankConnection[]
 }
 
 /// Configuração fechada da casa (uma linha por household).
@@ -110,13 +116,39 @@ model Account {
   openingBalanceCents Int         @default(0)
   archived            Boolean     @default(false)
   lastImportAt        DateTime?
+  /// Saldo informado pelo provedor (Open Finance), já no sinal do app.
+  externalBalanceCents Int?
+  externalBalanceAt    DateTime?
   createdAt           DateTime    @default(now())
 
   transactions Transaction[]
   imports      ImportBatch[]
   goals        Goal[]
+  connection   BankConnection?
 
   @@index([householdId])
+}
+
+/// Vínculo entre uma conta do provedor (ex.: Pluggy/Meu Pluggy) e uma conta local.
+model BankConnection {
+  id                String           @id @default(cuid())
+  householdId       String
+  household         Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  accountId         String           @unique
+  account           Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provider          String           @default("PLUGGY")
+  providerItemId    String
+  providerAccountId String
+  institutionName   String?
+  status            ConnectionStatus @default(ACTIVE)
+  lastSyncAt        DateTime?
+  lastSyncError     String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([provider, providerItemId, providerAccountId])
+  @@index([householdId])
+  @@index([providerItemId])
 }
 
 model Category {
