@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CREDIT_CARD
+  INVESTMENT
+  CASH
+}
+
+enum CategoryKind {
+  EXPENSE
+  INCOME
+  TRANSFER
+}
+
+enum TransactionStatus {
+  PENDING
+  POSTED
+}
+
+enum MatchType {
+  CONTAINS
+  STARTS_WITH
+  REGEX
+}
+
+enum ImportSource {
+  OFX
+  CSV
+  API
+  MCP
+  MANUAL
+}
+
+model Household {
+  id        String   @id @default(cuid())
+  name      String
+  currency  String   @default("BRL")
+  createdAt DateTime @default(now())
+
+  users      User[]
+  accounts   Account[]
+  categories Category[]
+  budgets    Budget[]
+  goals      Goal[]
+  rules      CategorizationRule[]
+  imports    ImportBatch[]
+  setup      HouseholdSetup?
+}
+
+/// Configuração fechada da casa (uma linha por household).
+model HouseholdSetup {
+  id                 String    @id @default(cuid())
+  householdId        String    @unique
+  household          Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  monthlyIncomeCents Int       @default(0)
+  onboardedAt        DateTime?
+}
+
+model User {
+  id           String    @id @default(cuid())
+  householdId  String
+  household    Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(MEMBER)
+  color        String    @default("#6366f1")
+  createdAt    DateTime  @default(now())
+
+  sessions Session[]
+  imports  ImportBatch[]
+
+  @@index([householdId])
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Account {
+  id                  String      @id @default(cuid())
+  householdId         String
+  household           Household   @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name                String
+  institution         String?
+  type                AccountType
+  currency            String      @default("BRL")
+  color               String      @default("#38bdf8")
+  openingBalanceCents Int         @default(0)
+  archived            Boolean     @default(false)
+  lastImportAt        DateTime?
+  createdAt           DateTime    @default(now())
+
+  transactions Transaction[]
+  imports      ImportBatch[]
+  goals        Goal[]
+
+  @@index([householdId])
+}
+
+model Category {
+  id          String       @id @default(cuid())
+  householdId String
+  household   Household    @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name        String
+  kind        CategoryKind @default(EXPENSE)
+  color       String       @default("#94a3b8")
+  icon        String       @default("circle")
+  sortOrder   Int          @default(100)
+  archived    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+
+  transactions Transaction[]
+  budgets      Budget[]
+  rules        CategorizationRule[]
+
+  @@unique([householdId, name])
+  @@index([householdId, kind])
+}
+
+model Transaction {
+  id             String            @id @default(cuid())
+  accountId      String
+  account        Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoryId     String?
+  category       Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  postedAt       DateTime
+  amountCents    Int
+  description    String
+  rawDescription String?
+  notes          String?
+  status         TransactionStatus @default(POSTED)
+  externalId     String?
+  importBatchId  String?
+  importBatch    ImportBatch?      @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  createdById    String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([accountId, externalId])
+  @@index([accountId, postedAt])
+  @@index([categoryId, postedAt])
+  @@index([postedAt])
+}
+
+model Budget {
+  id          String   @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  month       DateTime
+  limitCents  Int
+  createdAt   DateTime @default(now())
+
+  @@unique([categoryId, month])
+  @@index([householdId, month])
+}
+
+/// Reservas / objetivos da família (ex.: reserva de emergência, viagem).
+model Goal {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  accountId   String?
+  account     Account?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  name        String
+  targetCents Int
+  targetDate  DateTime?
+  color       String    @default("#34d399")
+  icon        String    @default("piggy-bank")
+  archived    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  contributions GoalContribution[]
+
+  @@index([householdId])
+}
+
+model GoalContribution {
+  id        String   @id @default(cuid())
+  goalId    String
+  goal      Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  amountCents Int
+  date      DateTime
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([goalId, date])
+}
+
+model CategorizationRule {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  pattern     String
+  matchType   MatchType @default(CONTAINS)
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  priority    Int       @default(100)
+  enabled     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  @@index([householdId, priority])
+}
+
+model ImportBatch {
+  id          String       @id @default(cuid())
+  householdId String
+  household   Household    @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  accountId   String
+  account     Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  source      ImportSource
+  filename    String?
+  importedById String?
+  importedBy  User?        @relation(fields: [importedById], references: [id], onDelete: SetNull)
+  rowsTotal   Int          @default(0)
+  rowsImported Int         @default(0)
+  rowsSkipped Int          @default(0)
+  periodStart DateTime?
+  periodEnd   DateTime?
+  createdAt   DateTime     @default(now())
+
+  transactions Transaction[]
+
+  @@index([householdId, createdAt])
+}

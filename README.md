@@ -1,36 +1,160 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinOps House
 
-## Getting Started
+Portal financeiro da família: orçamento, gastos, reservas e contas em um painel único, com autenticação por membro e importação de extratos bancários.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, Turbopack, React 19)
+- **TypeScript**
+- **SQLite + Prisma 7** (driver adapter `better-sqlite3`)
+- **Tailwind CSS 4** com um design system próprio (sem bibliotecas de UI)
+- **lucide-react** para ícones
+- **bcryptjs** para senhas e sessões no banco
+- **zod** para validação das server actions e da ingestão
+
+## Como rodar
+
+Pré-requisito: Node.js 20.9 ou superior.
 
 ```bash
+npm install
+
+# copie as variáveis de ambiente
+cp .env.example .env
+
+# gera o Prisma Client, aplica as migrations e carrega os dados de demonstração
+npm run setup
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Credenciais de demonstração
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Membro | E-mail | Permissão |
+| --- | --- | --- |
+| Administrador | `admin@finopshouse.local` | Administrador |
+| Membro Demo | `membro@finopshouse.local` | Membro |
+| Leitor Demo 1 | `leitor1@finopshouse.local` | Somente leitura |
+| Leitor Demo 2 | `leitor2@finopshouse.local` | Somente leitura |
 
-## Learn More
+Senha inicial: definida por `SEED_DEMO_PASSWORD` ou gerada aleatoriamente e exibida no console do seed.
 
-To learn more about Next.js, take a look at the following resources:
+O seed cria a casa **Casa de Demonstração**, 5 contas, categorias, orçamentos dos últimos 3 meses, 4 reservas, regras de categorização e cerca de 110 transações distribuídas em 4 meses.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm start` | Serve o build |
+| `npm run typecheck` | Checagem de tipos |
+| `npm run lint` | ESLint |
+| `npm test` | Testes unitários (`node --test` + tsx) |
+| `npm run db:generate` | Gera o Prisma Client |
+| `npm run db:migrate` | Cria/aplica migrations em desenvolvimento |
+| `npm run db:seed` | Recarrega os dados de demonstração |
+| `npm run db:reset` | Recria o banco do zero + seed |
+| `npm run db:studio` | Prisma Studio |
 
-## Deploy on Vercel
+## Estrutura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+prisma/
+  schema.prisma          # modelo de dados
+  migrations/            # migrations versionadas
+  seed.ts                # demo determinístico
+src/
+  app/
+    (app)/               # área autenticada
+      dashboard/         # KPIs, tendências, orçamento, últimas transações
+      transactions/      # filtros, tabela, categoria inline, paginação
+      budgets/           # limites por categoria + copiar mês anterior
+      goals/             # reservas e aportes
+      accounts/          # contas, saldos e histórico de importação
+      import/            # assistente de importação (upload → preview → commit)
+      categories/        # categorias e regras de categorização
+      settings/          # casa, membros, permissões e senha
+    actions/             # server actions (auth, contas, transações, etc.)
+    api/
+      events/            # SSE para atualização em tempo real
+      import/            # preview e commit da ingestão
+  components/            # UI, gráficos SVG, diálogos, sidebar
+  lib/
+    auth.ts              # sessões, guards e permissões
+    finance.ts           # agregações usadas pelas páginas
+    ingestion/           # adapters OFX/CSV/JSON + serviço de importação
+    money.ts, dates.ts   # centavos e calendário (America/São_Paulo)
+prisma.config.ts         # configuração do Prisma CLI
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Modelo financeiro
+
+- Valores são **inteiros em centavos**. Negativo = saída, positivo = entrada.
+- Datas de transação são normalizadas para **meia-noite UTC**; o mês corrente é calculado no fuso `America/Sao_Paulo`.
+- **Transferências** entram no saldo das contas, mas ficam fora de receita, despesa e taxa de poupança. O filtro usa a categoria com `kind = TRANSFER`.
+- O saldo de uma conta é `openingBalanceCents + soma das transações`.
+- Limites de orçamento são por categoria e por mês (chave única `categoryId + month`).
+
+## Importação de extratos
+
+Fluxo do MVP:
+
+1. Upload em `/import` com a conta de destino.
+2. `POST /api/import/preview` decodifica o arquivo, detecta o adapter e devolve uma prévia normalizada.
+3. O assistente permite desmarcar linhas, ajustar categorias e ver duplicadas.
+4. `POST /api/import/commit` grava tudo em transação, cria um `ImportBatch` e publica o evento SSE.
+
+Adapters em `src/lib/ingestion/`:
+
+- `ofx.ts` — OFX/QFX (tags `STMTTRN`, `DTPOSTED`, `TRNAMT`, `FITID`)
+- `csv.ts` — CSV/TXT com detecção de separador, colunas e valores brasileiros; suporta débito/crédito separados
+- `json.ts` — lista normalizada de transações, pensada para API/MCP
+
+Deduplicação usa `externalId` por conta (`@@unique([accountId, externalId])`). O OFX usa o `FITID`; CSV/JSON geram um identificador estável a partir de data, valor, descrição e ocorrência. Ao commitar, linhas já existentes são ignoradas.
+
+Categorização automática:
+
+- A categoria sugerida pelo arquivo tem prioridade.
+- Depois, a primeira regra ativa que combinar (menor `priority` primeiro).
+- Regras aceitam `CONTAINS`, `STARTS_WITH` e `REGEX`, com texto normalizado (sem acentos e sem caixa).
+
+## Tempo real
+
+As mutações publicam eventos em um `EventEmitter` interno. O endpoint `/api/events` expõe um stream SSE por casa, e o componente `LiveSync` chama `router.refresh()` quando algo muda. É a base para futuras integrações que empurram dados (API/MCP/Open Finance).
+
+## Segurança e permissões
+
+- Sessões de 30 dias: token aleatório no cookie `httpOnly` `finops_session`; o banco guarda apenas o hash SHA-256.
+- O cookie recebe `Secure` automaticamente quando a requisição chega por HTTPS (via `x-forwarded-proto`) ou quando `COOKIE_SECURE=true`; assim o login também funciona em HTTP na rede local.
+- Senhas com bcrypt (custo 12).
+- Toda consulta é filtrada pelo `householdId` da sessão.
+- Papéis: `ADMIN` gerencia casa e membros; `MEMBER` cria e edita dados financeiros; `VIEWER` apenas consulta.
+- A última pessoa administradora não pode ser rebaixada nem removida.
+- Rotas de API de importação exigem sessão e permissão de escrita.
+
+## Testes
+
+```bash
+npm test
+```
+
+Cobrem dinheiro (`parseAmountToCents`, formatação), calendário, regras de categorização, totais financeiros e os adapters OFX/CSV (datas, valores, deduplicação e avisos).
+
+## Roadmap
+
+- Ingestão via API autenticada e webhooks.
+- Servidor MCP para agentes financeiros consultarem e lançarem dados.
+- Open Finance com consentimento, sincronização incremental e conciliação.
+- Metas com projeção automática e alertas de orçamento.
+- Relatórios exportáveis (CSV/PDF) e fechamento mensal.
+- Migração opcional de SQLite para Postgres (o schema já está preparado para relacionamentos e índices).
+
+## Limitações conhecidas
+
+- O MVP usa SQLite local; não há multiusuário concorrente de larga escala.
+- A importação é por arquivo, sem agendamento.
+- O SSE é local ao processo; em múltiplas instâncias seria necessário um broker (ex.: Redis).
+- `npm audit` pode acusar uma dependência de desenvolvimento do CLI do Prisma; não afeta o runtime.
