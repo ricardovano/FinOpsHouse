@@ -28,7 +28,7 @@ npm run setup
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+Abra [http://localhost:3200](http://localhost:3200).
 
 ### Credenciais de demonstração
 
