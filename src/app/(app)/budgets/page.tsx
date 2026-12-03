@@ -1,5 +1,8 @@
 import { AlertTriangle, Copy, PiggyBank, Wallet } from "lucide-react";
-import { copyBudgetsFromPrevious } from "@/app/actions/budgets";
+import {
+  copyBudgetsFromPrevious,
+  copyBudgetsToLastSixMonths,
+} from "@/app/actions/budgets";
 import { BudgetLimitForm } from "./budget-limit-form";
 import { CategoryIcon } from "@/components/icons";
 import { MonthPicker } from "@/components/month-picker";
@@ -44,16 +47,28 @@ export default async function BudgetsPage({
       >
         <MonthPicker month={month} label={monthLabel(month)} />
         {writable ? (
-          <form action={copyBudgetsFromPrevious}>
-            <input type="hidden" name="month" value={month} />
-            <SubmitButton
-              className="btn btn-ghost"
-              pendingLabel="Copiando..."
-              title="Copia os limites que ainda não existem neste mês"
-            >
-              <Copy className="h-4 w-4" /> Copiar mês anterior
-            </SubmitButton>
-          </form>
+          <>
+            <form action={copyBudgetsFromPrevious}>
+              <input type="hidden" name="month" value={month} />
+              <SubmitButton
+                className="btn btn-ghost"
+                pendingLabel="Copiando..."
+                title="Copia os limites que ainda não existem neste mês"
+              >
+                <Copy className="h-4 w-4" /> Copiar mês anterior
+              </SubmitButton>
+            </form>
+            <form action={copyBudgetsToLastSixMonths}>
+              <input type="hidden" name="month" value={month} />
+              <SubmitButton
+                className="btn btn-ghost"
+                pendingLabel="Replicando..."
+                title="Replica os limites deste mês para os cinco meses anteriores sem sobrescrever valores existentes"
+              >
+                <Copy className="h-4 w-4" /> 6 últimos meses
+              </SubmitButton>
+            </form>
+          </>
         ) : null}
       </PageHeader>
 

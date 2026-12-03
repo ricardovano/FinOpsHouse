@@ -119,3 +119,57 @@ export async function copyBudgetsFromPrevious(formData: FormData) {
     `${toCreate.length} limites copiados do mês anterior.`,
   );
 }
+
+/** Replica os limites do mês de referência nos cinco meses anteriores.
+ * Limites já existentes nunca são sobrescritos. */
+export async function copyBudgetsToLastSixMonths(formData: FormData) {
+  const session = await requireWriter();
+  const month = String(formData.get("month") ?? "");
+  const parsedMonth = monthKeySchema.safeParse(month);
+  if (!parsedMonth.success) return;
+
+  const parseMonth = (value: string) => {
+    const [year, m] = value.split("-").map(Number);
+    return new Date(Date.UTC(year, m - 1, 1));
+  };
+
+  const sourceDate = parseMonth(month);
+  const sourceBudgets = await prisma.budget.findMany({
+    where: { householdId: session.user.householdId, month: sourceDate },
+  });
+  if (sourceBudgets.length === 0) {
+    notify(session, "budget.updated", "Não há limites no mês de referência para replicar.");
+    return;
+  }
+
+  let createdCount = 0;
+  for (let offset = 1; offset <= 5; offset += 1) {
+    const targetDate = parseMonth(shiftMonth(month, -offset));
+    const existing = await prisma.budget.findMany({
+      where: { householdId: session.user.householdId, month: targetDate },
+      select: { categoryId: true },
+    });
+    const existingIds = new Set(existing.map((budget) => budget.categoryId));
+    const toCreate = sourceBudgets.filter(
+      (budget) => !existingIds.has(budget.categoryId),
+    );
+
+    if (toCreate.length > 0) {
+      await prisma.budget.createMany({
+        data: toCreate.map((budget) => ({
+          householdId: session.user.householdId,
+          categoryId: budget.categoryId,
+          month: targetDate,
+          limitCents: budget.limitCents,
+        })),
+      });
+      createdCount += toCreate.length;
+    }
+  }
+
+  notify(
+    session,
+    "budget.updated",
+    `${createdCount} limite(s) replicado(s) para os cinco meses anteriores.`,
+  );
+}
