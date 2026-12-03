@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CreditCard,
-  Landmark,
   PiggyBank,
   TrendingDown,
   TrendingUp,
@@ -26,8 +25,7 @@ import {
 import { canWrite, requireUser } from "@/lib/auth";
 import { monthLabel, resolveMonth } from "@/lib/dates";
 import { getDashboardData } from "@/lib/finance";
-import { ACCOUNT_TYPE_LABEL } from "@/lib/labels";
-import { formatBRL, formatBRLSigned, formatPercent } from "@/lib/money";
+import { formatBRL, formatPercent } from "@/lib/money";
 import { cn } from "@/lib/cn";
 
 export const metadata = { title: "Visão geral" };
@@ -237,81 +235,6 @@ export default async function DashboardPage({
             )}
           </Card>
 
-          <Card>
-            <SectionHeader
-              title="Últimas transações"
-              subtitle="Movimentações mais recentes da casa"
-              action={
-                <Link
-                  href="/transactions"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:text-brand-2"
-                >
-                  Ver todas <ArrowRight className="h-3 w-3" />
-                </Link>
-              }
-            />
-            {data.recent.length === 0 ? (
-              <EmptyState
-                icon={<Wallet className="h-5 w-5" />}
-                title="Nenhuma transação ainda"
-                description="Importe um extrato ou lance uma transação manualmente."
-                action={
-                  <LinkButton href="/import" variant="primary">
-                    Importar extrato
-                  </LinkButton>
-                }
-              />
-            ) : (
-              <ul className="divide-y divide-line-soft">
-                {data.recent.map((transaction) => {
-                  const isTransfer = transaction.category?.kind === "TRANSFER";
-                  const positive = transaction.amountCents >= 0;
-                  return (
-                    <li
-                      key={transaction.id}
-                      className="flex items-center gap-3 px-5 py-3"
-                    >
-                      <span
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                        style={{
-                          backgroundColor: transaction.category
-                            ? `${transaction.category.color}1f`
-                            : "rgba(100,116,139,0.16)",
-                          color: transaction.category?.color ?? "#94a3b8",
-                        }}
-                      >
-                        <CategoryIcon
-                          name={transaction.category?.icon}
-                          className="h-4 w-4"
-                        />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-medium text-fg">
-                          {transaction.description}
-                        </p>
-                        <p className="truncate text-[10px] text-muted">
-                          {transaction.category?.name ?? "Sem categoria"} ·{" "}
-                          {transaction.account.name}
-                        </p>
-                      </div>
-                      <span
-                        className={cn(
-                          "shrink-0 text-xs font-semibold tabular-nums",
-                          isTransfer
-                            ? "text-muted"
-                            : positive
-                              ? "text-income"
-                              : "text-expense",
-                        )}
-                      >
-                        {formatBRLSigned(transaction.amountCents)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Card>
         </div>
 
         <div className="space-y-4">
@@ -352,66 +275,6 @@ export default async function DashboardPage({
                 )}
               </ul>
             </div>
-          </Card>
-
-          <Card>
-            <SectionHeader
-              title="Contas"
-              subtitle={`${data.accounts.length} contas ativas`}
-              action={
-                <Link
-                  href="/accounts"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:text-brand-2"
-                >
-                  Abrir <ArrowRight className="h-3 w-3" />
-                </Link>
-              }
-            />
-            <ul className="divide-y divide-line-soft">
-              {data.accounts.length === 0 ? (
-                <li className="px-5 py-6 text-center text-xs text-muted">
-                  Nenhuma conta cadastrada.
-                </li>
-              ) : (
-                data.accounts.map((account) => (
-                  <li
-                    key={account.id}
-                    className="flex items-center gap-3 px-5 py-3"
-                  >
-                    <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                      style={{
-                        backgroundColor: `${account.color}1f`,
-                        color: account.color,
-                      }}
-                    >
-                      {account.type === "CREDIT_CARD" ? (
-                        <CreditCard className="h-4 w-4" />
-                      ) : (
-                        <Landmark className="h-4 w-4" />
-                      )}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-fg">
-                        {account.name}
-                      </p>
-                      <p className="truncate text-[10px] text-muted">
-                        {ACCOUNT_TYPE_LABEL[account.type]}
-                        {account.institution ? ` · ${account.institution}` : ""}
-                      </p>
-                    </div>
-                    <span
-                      className={cn(
-                        "shrink-0 text-xs font-semibold tabular-nums",
-                        account.balanceCents < 0 ? "text-expense" : "text-fg",
-                      )}
-                    >
-                      {formatBRL(account.balanceCents)}
-                    </span>
-                  </li>
-                ))
-              )}
-            </ul>
           </Card>
 
         </div>
