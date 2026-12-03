@@ -58,19 +58,16 @@ function todayDay() {
 }
 
 async function main() {
-  console.log("Limpando dados anteriores...");
-  await prisma.goalContribution.deleteMany();
-  await prisma.goal.deleteMany();
-  await prisma.budget.deleteMany();
-  await prisma.transaction.deleteMany();
-  await prisma.importBatch.deleteMany();
-  await prisma.categorizationRule.deleteMany();
-  await prisma.category.deleteMany();
-  await prisma.account.deleteMany();
-  await prisma.session.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.householdSetup.deleteMany();
-  await prisma.household.deleteMany();
+  // O seed só popula um banco realmente vazio. Nunca use um seed para
+  // "resetar" uma instalação existente: ela pode conter contas, transações e
+  // conexões reais importadas pelo Pluggy.
+  const existingHouseholds = await prisma.household.count();
+  if (existingHouseholds > 0) {
+    console.log(
+      "Banco já inicializado; seed ignorado para preservar todos os dados existentes.",
+    );
+    return;
+  }
 
   console.log("Criando casa, membros e contas...");
 
