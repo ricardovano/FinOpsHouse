@@ -135,6 +135,16 @@ export async function getDashboardData(householdId: string, month: string) {
 
   const totals = summarize(monthTransactions);
   const previousTotals = summarize(previousTransactions);
+  const creditCardSpentCents = monthTransactions.reduce((sum, tx) => {
+    if (
+      tx.account.type !== "CREDIT_CARD" ||
+      tx.amountCents >= 0 ||
+      tx.category?.kind === "TRANSFER"
+    ) {
+      return sum;
+    }
+    return sum + Math.abs(tx.amountCents);
+  }, 0);
   const balanceByAccount = new Map(
     balanceRows.map((row) => [row.accountId, row._sum.amountCents ?? 0]),
   );
@@ -325,6 +335,7 @@ export async function getDashboardData(householdId: string, month: string) {
     topMerchants,
     daily,
     transactionCount: monthTransactions.length,
+    creditCardSpentCents,
   };
 }
 

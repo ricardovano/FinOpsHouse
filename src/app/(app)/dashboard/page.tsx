@@ -9,7 +9,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { DonutChart, SpendingArea, TrendBars } from "@/components/charts";
+import { DonutChart } from "@/components/charts";
 import { CategoryIcon } from "@/components/icons";
 import { MonthPicker } from "@/components/month-picker";
 import {
@@ -59,12 +59,6 @@ export default async function DashboardPage({
       ? (data.totals.incomeCents - data.previousTotals.incomeCents) /
         data.previousTotals.incomeCents
       : null;
-  const expenseDelta =
-    data.previousTotals.expenseCents > 0
-      ? (data.totals.expenseCents - data.previousTotals.expenseCents) /
-        data.previousTotals.expenseCents
-      : null;
-
   const donutData = data.byCategory
     .filter((category) => category.amountCents > 0)
     .slice(0, 7)
@@ -102,7 +96,7 @@ export default async function DashboardPage({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
           label="Saldo consolidado"
           value={formatBRL(balanceCents)}
@@ -124,47 +118,44 @@ export default async function DashboardPage({
           hint={`${data.transactionCount} lançamentos`}
           icon={<TrendingDown className="h-4 w-4" />}
           tone="expense"
-          delta={expenseDelta}
-          positiveIsGood={false}
         />
+        <Card className="relative overflow-hidden p-5">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">
+              Orçamento do mês
+            </p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand/15 text-brand">
+              <PiggyBank className="h-4 w-4" />
+            </span>
+          </div>
+          <div className="mt-3 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-muted">Total</span>
+              <strong className="tabular-nums text-fg">{formatBRL(data.budget.limitCents)}</strong>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-muted">Gasto</span>
+              <strong className="tabular-nums text-expense">{formatBRL(data.budget.spentCents)}</strong>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-line-soft pt-1.5">
+              <span className="text-muted">Ainda disponível</span>
+              <strong className={cn("tabular-nums", data.budget.limitCents - data.budget.spentCents < 0 ? "text-expense" : "text-income")}>
+                {formatBRL(data.budget.limitCents - data.budget.spentCents)}
+              </strong>
+            </div>
+          </div>
+        </Card>
         <StatCard
-          label="Reservas da casa"
-          value={formatBRL(data.goals.totalSavedCents)}
-          hint={`${formatBRL(data.goals.totalThisMonthCents)} guardados este mês`}
-          icon={<PiggyBank className="h-4 w-4" />}
-          tone="brand"
+          label="Cartão de crédito"
+          value={formatBRL(data.creditCardSpentCents)}
+          hint="Gasto no mês até o momento"
+          icon={<CreditCard className="h-4 w-4" />}
+          tone="expense"
         />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
         <div className="space-y-4 xl:col-span-2">
-          <Card>
-            <SectionHeader
-              title="Receitas x despesas"
-              subtitle="Últimos 6 meses"
-              action={
-                <Badge tone={data.totals.netCents >= 0 ? "income" : "expense"}>
-                  {data.totals.netCents >= 0 ? "Saldo positivo" : "Saldo negativo"}{" "}
-                  {formatBRLSigned(data.totals.netCents)}
-                </Badge>
-              }
-            />
-            <div className="p-5">
-              <TrendBars data={data.trend} />
-              <div className="mt-5 border-t border-line-soft pt-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="text-xs font-semibold text-fg">
-                    Ritmo de gastos do mês
-                  </p>
-                  <span className="text-[11px] text-muted">
-                    {formatPercent(data.totals.savingsRate)} da receita poupada
-                  </span>
-                </div>
-                <SpendingArea data={data.daily} />
-              </div>
-            </div>
-          </Card>
-
           <Card>
             <SectionHeader
               title="Orçamento do mês"
@@ -423,70 +414,6 @@ export default async function DashboardPage({
             </ul>
           </Card>
 
-          <Card>
-            <SectionHeader
-              title="Reservas"
-              subtitle={`${formatBRL(data.goals.totalSavedCents)} de ${formatBRL(data.goals.targetCents)}`}
-              action={
-                <Link
-                  href="/goals"
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:text-brand-2"
-                >
-                  Abrir <ArrowRight className="h-3 w-3" />
-                </Link>
-              }
-            />
-            {data.goals.items.length === 0 ? (
-              <EmptyState
-                icon={<PiggyBank className="h-5 w-5" />}
-                title="Crie a primeira reserva"
-                description="Separe dinheiro para emergências, viagens e planos da família."
-                action={
-                  <LinkButton href="/goals" variant="primary">
-                    Nova reserva
-                  </LinkButton>
-                }
-              />
-            ) : (
-              <ul className="divide-y divide-line-soft">
-                {data.goals.items.slice(0, 4).map((goal) => (
-                  <li key={goal.id} className="px-5 py-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-                          style={{
-                            backgroundColor: `${goal.color}1f`,
-                            color: goal.color,
-                          }}
-                        >
-                          <CategoryIcon
-                            name={goal.icon}
-                            className="h-3.5 w-3.5"
-                          />
-                        </span>
-                        <span className="truncate text-xs font-medium text-fg">
-                          {goal.name}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-[10px] font-medium tabular-nums text-muted">
-                        {formatPercent(goal.progress)}
-                      </span>
-                    </div>
-                    <Progress
-                      value={goal.progress}
-                      tone={goal.progress >= 1 ? "income" : "brand"}
-                      className="mt-2"
-                    />
-                    <p className="mt-1.5 text-[10px] tabular-nums text-muted">
-                      {formatBRL(goal.savedCents)} de{" "}
-                      {formatBRL(goal.targetCents)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
         </div>
       </div>
     </div>
