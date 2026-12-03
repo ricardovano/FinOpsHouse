@@ -10,6 +10,7 @@ import {
   getPluggyItem,
   isPluggyConfigured,
   listPluggyAccounts,
+  listPluggyItems,
   listPluggyTransactions,
   PluggyError,
   type PluggyTransaction,
@@ -67,6 +68,15 @@ export type PluggyLinkResult = {
   sync: PluggySyncResult[];
 };
 
+export type AvailablePluggyItem = {
+  id: string;
+  institution: string;
+  status: string;
+  executionStatus: string;
+  error: string | null;
+  lastUpdatedAt: string | null;
+};
+
 function describeError(cause: unknown) {
   if (cause instanceof PluggyError) return cause.message;
   if (cause instanceof IngestionError) return cause.message;
@@ -112,6 +122,38 @@ type PlannedUpdate = {
     categoryId?: string | null;
   };
 };
+
+export async function listAvailablePluggyItems(params: {
+  householdId: string;
+}): Promise<AvailablePluggyItem[]> {
+  if (!isPluggyConfigured()) {
+    throw new IngestionError(
+      "invalid",
+      "Configure PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET no .env antes de buscar conexões.",
+    );
+  }
+
+  const [items, linked] = await Promise.all([
+    listPluggyItems(),
+    prisma.bankConnection.findMany({
+      where: { householdId: params.householdId, provider: "PLUGGY" },
+      select: { providerItemId: true },
+    }),
+  ]);
+
+  const linkedIds = new Set(linked.map((connection) => connection.providerItemId));
+
+  return items
+    .filter((item) => !linkedIds.has(item.id))
+    .map((item) => ({
+      id: item.id,
+      institution: item.connector?.name?.trim() || "Pluggy",
+      status: item.status,
+      executionStatus: item.executionStatus,
+      error: item.error?.message ?? null,
+      lastUpdatedAt: item.lastUpdatedAt ?? null,
+    }));
+}
 
 /**
  * Vincula um item do conector MeuPluggy. O vínculo/consentimento acontece no

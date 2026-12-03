@@ -249,6 +249,25 @@ export function getPluggyItem(itemId: string) {
   return pluggyFetch<PluggyItem>(`/items/${encodeURIComponent(itemId)}`);
 }
 
+/**
+ * Lista os itens da aplicação. Em alguns planos esse recurso é opt-in e
+ * responde 403 (`LIST_ITEMS_FEATURE_NOT_ENABLED`); nesse caso a tela de
+ * conexões continua funcionando com o `itemId` informado manualmente.
+ */
+export async function listPluggyItems(maxPages = 50): Promise<PluggyItem[]> {
+  let path = "/v2/items";
+  const items: PluggyItem[] = [];
+
+  for (let page = 0; page < maxPages; page += 1) {
+    const response = await pluggyFetch<PluggyPage<PluggyItem>>(path);
+    items.push(...response.results);
+    if (!response.next) break;
+    path = `/v2/items${response.next}`;
+  }
+
+  return items;
+}
+
 export async function listPluggyAccounts(itemId: string) {
   const payload = await pluggyFetch<PluggyAccount[] | PluggyPage<PluggyAccount>>(
     `/accounts?itemId=${encodeURIComponent(itemId)}`,

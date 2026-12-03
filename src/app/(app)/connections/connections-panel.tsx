@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTransition } from "react";
-import { Loader2, Link2, RefreshCw } from "lucide-react";
+import { Loader2, Link2, RefreshCw, Search } from "lucide-react";
 import { Badge, Card, SectionHeader } from "@/components/ui";
 
 type LinkResult = {
@@ -31,21 +31,31 @@ type SyncResult = {
   };
 };
 
+type AvailableItem = {
+  id: string;
+  institution: string;
+  status: string;
+  executionStatus: string;
+  error: string | null;
+  lastUpdatedAt: string | null;
+};
+
 export function ConnectionsPanel({ hasConnections }: { hasConnections: boolean }) {
   const router = useRouter();
   const [itemId, setItemId] = useState("");
   const [pendingLink, startLink] = useTransition();
   const [pendingSync, startSync] = useTransition();
+  const [pendingItems, startItems] = useTransition();
+  const [items, setItems] = useState<AvailableItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  function link(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!itemId.trim()) {
+  function connectItem(rawItemId: string) {
+    const nextItemId = rawItemId.trim();
+    if (!nextItemId) {
       setError("Cole o itemId da conexão do Meu Pluggy.");
       return;
     }
-
     setError(null);
     setMessage(null);
     startLink(async () => {
@@ -53,7 +63,7 @@ export function ConnectionsPanel({ hasConnections }: { hasConnections: boolean }
         const response = await fetch("/api/pluggy/link", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ itemId: itemId.trim() }),
+          body: JSON.stringify({ itemId: nextItemId }),
         });
         const payload = (await response.json()) as LinkResult & { error?: string };
         if (!response.ok) {
@@ -70,6 +80,7 @@ export function ConnectionsPanel({ hasConnections }: { hasConnections: boolean }
           { created: 0, updated: 0, errors: 0 },
         );
         setItemId("");
+        setItems((current) => current.filter((item) => item.id !== nextItemId));
         setMessage(
           `${payload.institution}: ${payload.accounts.length} conta(s) conectada(s), ${totals.created} transação(ões) importada(s)${
             totals.updated ? ` e ${totals.updated} atualizada(s)` : ""
@@ -78,6 +89,37 @@ export function ConnectionsPanel({ hasConnections }: { hasConnections: boolean }
         router.refresh();
       } catch {
         setError("Falha de rede ao conectar. Tente novamente.");
+      }
+    });
+  }
+
+  function link(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    connectItem(itemId);
+  }
+
+  function findItems() {
+    setError(null);
+    setMessage(null);
+    startItems(async () => {
+      try {
+        const response = await fetch("/api/pluggy/items", { cache: "no-store" });
+        const payload = (await response.json()) as {
+          items?: AvailableItem[];
+          error?: string;
+        };
+        if (!response.ok) {
+          setError(payload.error ?? "Não foi possível buscar as conexões.");
+          return;
+        }
+        setItems(payload.items ?? []);
+        setMessage(
+          payload.items?.length
+            ? `${payload.items.length} conexão(ões) disponível(is) encontrada(s).`
+            : "Nenhuma conexão disponível. Verifique se o conector MeuPluggy está vinculado à aplicação no Dashboard.",
+        );
+      } catch {
+        setError("Falha de rede ao buscar as conexões.");
       }
     });
   }
@@ -114,25 +156,72 @@ export function ConnectionsPanel({ hasConnections }: { hasConnections: boolean }
     <Card className="mb-6 overflow-hidden">
       <SectionHeader
         title="Conectar banco"
-        subtitle="Cole o itemId que aparece no Dashboard da Pluggy (conector MeuPluggy)"
+        subtitle="Busque as conexões autorizadas ou cole um itemId manualmente"
         action={
-          hasConnections ? (
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               className="btn btn-ghost text-xs"
-              onClick={syncAll}
-              disabled={pendingSync}
+              onClick={findItems}
+              disabled={pendingItems}
             >
-              {pendingSync ? (
+              {pendingItems ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <RefreshCw className="h-3.5 w-3.5" />
+                <Search className="h-3.5 w-3.5" />
               )}
-              Sincronizar tudo
+              Buscar conexões
             </button>
-          ) : null
+            {hasConnections ? (
+              <button
+                type="button"
+                className="btn btn-ghost text-xs"
+                onClick={syncAll}
+                disabled={pendingSync}
+              >
+                {pendingSync ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-3.5 w-3.5" />
+                )}
+                Sincronizar tudo
+              </button>
+            ) : null}
+          </div>
         }
       />
+
+      {items.length > 0 ? (
+        <div className="border-b border-line-soft px-5 py-3">
+          <p className="mb-2 text-xs font-medium text-fg">Conexões encontradas</p>
+          <div className="space-y-2">
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col gap-2 rounded-xl border border-line-soft bg-white/[.02] p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-fg">{item.institution}</p>
+                  <p className="truncate font-mono text-[10px] text-muted">{item.id}</p>
+                  <p className="text-[11px] text-muted">
+                    {item.status} · {item.executionStatus}
+                    {item.error ? ` · ${item.error}` : ""}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary shrink-0 text-xs"
+                  onClick={() => connectItem(item.id)}
+                  disabled={pendingLink}
+                >
+                  {pendingLink ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
+                  Conectar esta
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <form onSubmit={link} className="space-y-3 px-5 py-4">
         <div>

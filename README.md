@@ -130,7 +130,7 @@ O vínculo é feito **fora do portal**:
 1. Crie a conta gratuita em [meu.pluggy.ai](https://meu.pluggy.ai) e conecte seus bancos.
 2. No [dashboard.pluggy.ai](https://dashboard.pluggy.ai), crie uma aplicação e copie **Client ID** e **Client Secret**.
 3. Ative o conector **MeuPluggy** nessa aplicação e autorize cada banco já conectado.
-4. Copie o `itemId` de cada conexão e cole em **Conexões** (`/connections`) no portal.
+4. Em **Conexões** (`/connections`), clique em **Buscar conexões** e conecte o item encontrado. Se a listagem não estiver habilitada para a aplicação, copie o `itemId` e use o campo manual.
 
 Configure as credenciais no `.env` e reinicie o servidor:
 
@@ -141,6 +141,7 @@ PLUGGY_CLIENT_SECRET="..."
 
 Como funciona:
 
+- `GET /api/pluggy/items` busca automaticamente os itens da aplicação quando a listagem está habilitada.
 - `POST /api/pluggy/link` valida o `itemId`, cria a conta local e o `BankConnection`, e dispara a primeira sincronização (365 dias).
 - `POST /api/pluggy/sync` sincroniza uma conexão (`connectionId`) ou todas. Não há webhook: a atualização é sob demanda pelo botão **Sincronizar**.
 - A sincronização incremental busca o que chegou recentemente (`createdAtFrom` de 7 dias) e relê os últimos 45 dias para refletir `PENDING → POSTED`.
