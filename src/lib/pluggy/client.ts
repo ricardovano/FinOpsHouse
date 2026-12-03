@@ -91,7 +91,11 @@ export type PluggyLoan = {
   } | null;
   payments?: {
     contractOutstandingBalance?: number | null;
-    releases?: { paidAmount?: number | null; paidDate?: string | null }[] | null;
+    releases?: {
+      paidAmount?: number | null;
+      paidDate?: string | null;
+      isOverParcelPayment?: boolean | null;
+    }[] | null;
   } | null;
 };
 

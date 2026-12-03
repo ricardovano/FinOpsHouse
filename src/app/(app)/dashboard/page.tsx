@@ -81,7 +81,10 @@ export default async function DashboardPage({
     (loan) => loan.type?.includes("FINANCIAMENTO_HABITACIONAL"),
   );
   const consignedLoan = data.pluggyLoans.find(
-    (loan) => loan.type?.includes("CONSIGNACAO"),
+    (loan) =>
+      loan.type?.includes("CONSIGNACAO") &&
+      (loan.outstandingBalanceCents ?? 0) > 0 &&
+      (loan.remainingInstallments ?? 0) > 0,
   );
   const vehicleLoan = data.pluggyLoans.find((loan) =>
     loan.type?.toUpperCase().includes("VEICULO"),

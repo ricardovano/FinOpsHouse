@@ -371,9 +371,15 @@ async function getDashboardPluggyLoans(householdId: string) {
       totalInstallments: loan.installments?.totalNumberOfInstallments ?? null,
       remainingInstallments: loan.installments?.contractRemainingNumber ?? null,
       lastInstallmentCents:
-        loan.payments?.releases?.at(-1)?.paidAmount == null
+        loan.payments?.releases
+          ?.filter((release) => !release.isOverParcelPayment)
+          .at(-1)?.paidAmount == null
           ? null
-          : Math.round(loan.payments.releases.at(-1)!.paidAmount! * 100),
+          : Math.round(
+              loan.payments.releases
+                .filter((release) => !release.isOverParcelPayment)
+                .at(-1)!.paidAmount! * 100,
+            ),
     }));
   } catch {
     // A financial product unavailable in one connector must not break the dashboard.
