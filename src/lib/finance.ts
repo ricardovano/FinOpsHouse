@@ -74,6 +74,7 @@ export async function getDashboardData(householdId: string, month: string) {
     budgets,
     goals,
     monthTransactions,
+    budgetTransactions,
     previousTransactions,
     recent,
     balanceRows,
@@ -104,6 +105,16 @@ export async function getDashboardData(householdId: string, month: string) {
       },
       include: { category: true, account: true },
       orderBy: { postedAt: "desc" },
+    }),
+    // O orçamento considera também compromissos pendentes, principalmente
+    // compras de cartão ainda não lançadas na fatura.
+    prisma.transaction.findMany({
+      where: {
+        account: { householdId },
+        postedAt: { gte: start, lt: end },
+        status: { in: ["POSTED", "PENDING"] },
+      },
+      select: { amountCents: true, categoryId: true, category: true },
     }),
     prisma.transaction.findMany({
       where: {
@@ -161,7 +172,7 @@ export async function getDashboardData(householdId: string, month: string) {
   let uncategorizedCount = 0;
   let uncategorizedCents = 0;
 
-  for (const tx of monthTransactions) {
+  for (const tx of budgetTransactions) {
     if (tx.amountCents >= 0) continue;
     if (tx.category?.kind === "TRANSFER") continue;
 
