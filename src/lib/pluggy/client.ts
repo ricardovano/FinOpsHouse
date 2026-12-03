@@ -75,6 +75,26 @@ export type PluggyTransaction = {
   } | null;
 };
 
+export type PluggyLoan = {
+  id: string;
+  itemId: string;
+  productName: string;
+  type?: string | null;
+  kind?: string | null;
+  contractAmount?: number | null;
+  currencyCode?: string | null;
+  installments?: {
+    totalNumberOfInstallments?: number | null;
+    contractRemainingNumber?: number | null;
+    paidInstallments?: number | null;
+    dueInstallments?: number | null;
+  } | null;
+  payments?: {
+    contractOutstandingBalance?: number | null;
+    releases?: { paidAmount?: number | null; paidDate?: string | null }[] | null;
+  } | null;
+};
+
 type PluggyPage<T> = {
   results: T[];
   next: string | null;
@@ -272,6 +292,13 @@ export async function listPluggyAccounts(itemId: string) {
   const payload = await pluggyFetch<PluggyAccount[] | PluggyPage<PluggyAccount>>(
     `/accounts?itemId=${encodeURIComponent(itemId)}`,
   );
+  return Array.isArray(payload) ? payload : payload.results;
+}
+
+export async function listPluggyLoans(itemId: string) {
+  const payload = await pluggyFetch<
+    PluggyLoan[] | { results: PluggyLoan[]; total?: number }
+  >(`/loans?itemId=${encodeURIComponent(itemId)}`);
   return Array.isArray(payload) ? payload : payload.results;
 }
 

@@ -1,8 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  CarFront,
   CreditCard,
+  Home,
+  Landmark,
   PiggyBank,
   TrendingDown,
   TrendingUp,
@@ -24,7 +28,7 @@ import {
 } from "@/components/ui";
 import { canWrite, requireUser } from "@/lib/auth";
 import { monthLabel, resolveMonth } from "@/lib/dates";
-import { getDashboardData } from "@/lib/finance";
+import { getDashboardData, type DashboardData } from "@/lib/finance";
 import { formatBRL, formatPercent } from "@/lib/money";
 import { cn } from "@/lib/cn";
 
@@ -72,6 +76,16 @@ export default async function DashboardPage({
     .slice(0, 7);
 
   const aviso = params.aviso ? AVISOS[params.aviso] : undefined;
+
+  const homeLoan = data.pluggyLoans.find(
+    (loan) => loan.type?.includes("FINANCIAMENTO_HABITACIONAL"),
+  );
+  const consignedLoan = data.pluggyLoans.find(
+    (loan) => loan.type?.includes("CONSIGNACAO"),
+  );
+  const vehicleLoan = data.pluggyLoans.find((loan) =>
+    loan.type?.toUpperCase().includes("VEICULO"),
+  );
 
   return (
     <div>
@@ -151,6 +165,30 @@ export default async function DashboardPage({
           tone="expense"
         />
       </div>
+
+      <Card className="mt-4 overflow-hidden">
+        <SectionHeader
+          title="Financiamentos"
+          subtitle="Quanto falta para quitar cada contrato"
+        />
+        <div className="grid divide-y divide-line-soft md:grid-cols-3 md:divide-x md:divide-y-0">
+          <FinancingItem
+            icon={<Home className="h-4 w-4" />}
+            title="Crédito Imobiliário"
+            loan={homeLoan}
+          />
+          <FinancingItem
+            icon={<Landmark className="h-4 w-4" />}
+            title="Consignado"
+            loan={consignedLoan}
+          />
+          <FinancingItem
+            icon={<CarFront className="h-4 w-4" />}
+            title="Veículo"
+            loan={vehicleLoan}
+          />
+        </div>
+      </Card>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
         <div className="space-y-4 xl:col-span-2">
@@ -279,6 +317,73 @@ export default async function DashboardPage({
 
         </div>
       </div>
+    </div>
+  );
+}
+
+function FinancingItem({
+  icon,
+  title,
+  loan,
+}: {
+  icon: ReactNode;
+  title: string;
+  loan?: DashboardData["pluggyLoans"][number];
+}) {
+  const paidInstallments = loan?.paidInstallments;
+  const totalInstallments = loan?.totalInstallments;
+  const outstandingBalanceCents = loan?.outstandingBalanceCents;
+  const progress =
+    paidInstallments != null && totalInstallments
+      ? paidInstallments / totalInstallments
+      : 0;
+
+  return (
+    <div className="p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand">
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-fg">{title}</p>
+          <p className="mt-0.5 text-[10px] text-muted">
+            {loan ? loan.productName : "Não disponível na instituição"}
+          </p>
+        </div>
+      </div>
+      {outstandingBalanceCents != null ? (
+        <>
+          <p className="mt-4 text-[10px] uppercase tracking-wider text-muted">
+            Saldo para quitar hoje
+          </p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-fg">
+            {formatBRL(outstandingBalanceCents)}
+          </p>
+          {paidInstallments != null && totalInstallments != null ? (
+            <>
+              <div className="mt-3 flex items-center justify-between text-[11px] text-muted">
+                <span>
+                  Pagas {paidInstallments} de {totalInstallments}
+                </span>
+                <span>{formatPercent(progress)} quitado</span>
+              </div>
+              <Progress value={progress} className="mt-2" tone="brand" />
+            </>
+          ) : null}
+          {loan?.remainingInstallments != null ? (
+            <p className="mt-2 text-[10px] text-muted">
+              {loan.remainingInstallments} parcelas restantes
+              {loan.lastInstallmentCents != null
+                ? ` · última parcela: ${formatBRL(loan.lastInstallmentCents)}`
+                : ""}
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <p className="mt-4 text-xs text-muted">
+          O contrato não foi disponibilizado pela instituição conectada.
+        </p>
+      )}
     </div>
   );
 }

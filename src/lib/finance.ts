@@ -78,6 +78,7 @@ export async function getDashboardData(householdId: string, month: string) {
     recent,
     balanceRows,
     trendTransactions,
+    pluggyLoans,
   ] = await Promise.all([
     prisma.account.findMany({
       where: { householdId, archived: false },
@@ -131,6 +132,7 @@ export async function getDashboardData(householdId: string, month: string) {
       },
       select: { postedAt: true, amountCents: true, category: { select: { kind: true } } },
     }),
+    getDashboardPluggyLoans(householdId),
   ]);
 
   const totals = summarize(monthTransactions);
@@ -336,7 +338,47 @@ export async function getDashboardData(householdId: string, month: string) {
     daily,
     transactionCount: monthTransactions.length,
     creditCardSpentCents,
+    pluggyLoans,
   };
+}
+
+async function getDashboardPluggyLoans(householdId: string) {
+  const { isPluggyConfigured, listPluggyLoans } = await import("./pluggy/client");
+  if (!isPluggyConfigured()) return [];
+
+  try {
+    const connections = await prisma.bankConnection.findMany({
+      where: { householdId, provider: "PLUGGY" },
+      distinct: ["providerItemId"],
+      select: { providerItemId: true },
+    });
+
+    const pages = await Promise.all(
+      connections.map((connection) => listPluggyLoans(connection.providerItemId)),
+    );
+    return pages.flat().map((loan) => ({
+      id: loan.id,
+      productName: loan.productName,
+      type: loan.type ?? null,
+      kind: loan.kind ?? null,
+      contractAmountCents:
+        loan.contractAmount == null ? null : Math.round(loan.contractAmount * 100),
+      outstandingBalanceCents:
+        loan.payments?.contractOutstandingBalance == null
+          ? null
+          : Math.round(loan.payments.contractOutstandingBalance * 100),
+      paidInstallments: loan.installments?.paidInstallments ?? null,
+      totalInstallments: loan.installments?.totalNumberOfInstallments ?? null,
+      remainingInstallments: loan.installments?.contractRemainingNumber ?? null,
+      lastInstallmentCents:
+        loan.payments?.releases?.at(-1)?.paidAmount == null
+          ? null
+          : Math.round(loan.payments.releases.at(-1)!.paidAmount! * 100),
+    }));
+  } catch {
+    // A financial product unavailable in one connector must not break the dashboard.
+    return [];
+  }
 }
 
 export type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;
