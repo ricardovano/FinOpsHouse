@@ -148,6 +148,7 @@ Como funciona:
 - Em cartão de crédito, compras da fatura aberta entram como **Pendente**; em conta corrente, `PENDING` (agendamentos futuros) é ignorado.
 - O saldo exibido vem do banco (`externalBalanceCents`); no cartão, a dívida é armazenada como valor negativo.
 - Desconectar remove apenas o vínculo; contas e transações já importadas continuam no histórico.
+- A sincronização é incremental e não apaga transações locais. Categoria escolhida no portal e anotações nunca são sobrescritas; uma categoria do banco só preenche uma transação que ainda esteja sem categoria.
 
 O plano gratuito não expõe `GET /v2/items` (listagem opt-in), por isso o `itemId` é informado manualmente. Categorização automática da Pluggy é recurso pago e normalmente vem nula — as regras da casa continuam valendo.
 

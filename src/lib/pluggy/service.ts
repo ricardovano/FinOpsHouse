@@ -470,12 +470,19 @@ export async function syncPluggyConnection(params: {
         continue;
       }
 
+      // A categoria escolhida manualmente no portal é uma decisão local e
+      // nunca é substituída pelo provedor. Se ainda estiver vazia, porém,
+      // podemos preencher com a categoria do banco ou com uma regra local.
+      const nextCategoryId = resolveCategory(row, current.categoryId);
+      const categoryChanged =
+        !current.categoryId && Boolean(nextCategoryId);
       const changed =
         current.amountCents !== row.amountCents ||
         current.description !== row.description ||
         current.status !== row.status ||
         current.postedAt.getTime() !== row.postedAt.getTime() ||
-        (current.rawDescription ?? null) !== (row.rawDescription ?? null);
+        (current.rawDescription ?? null) !== (row.rawDescription ?? null) ||
+        categoryChanged;
 
       if (!changed) {
         skipped += 1;
@@ -490,7 +497,7 @@ export async function syncPluggyConnection(params: {
           description: row.description,
           rawDescription: row.rawDescription ?? null,
           status: row.status,
-          categoryId: resolveCategory(row, current.categoryId),
+          categoryId: nextCategoryId,
         },
       });
     }
