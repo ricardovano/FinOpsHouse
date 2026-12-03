@@ -18,6 +18,7 @@ import { LiveSync } from "@/components/live-sync";
 import { cn } from "@/lib/cn";
 import { ROLE_LABEL, initials } from "@/lib/labels";
 import { logout } from "@/app/actions/auth";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV = [
   { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
@@ -59,6 +60,7 @@ export function Sidebar({
 
         <div className="flex items-center gap-2 lg:hidden">
           <LiveSync />
+          <ThemeToggle />
           <span
             className="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold text-white"
             style={{ backgroundColor: user.color }}
@@ -100,6 +102,7 @@ export function Sidebar({
       <div className="hidden border-t border-line-soft p-3 lg:block">
         <div className="mb-3 flex items-center justify-between px-1">
           <LiveSync />
+          <ThemeToggle />
           <span className="text-[10px] uppercase tracking-wider text-muted/70">
             v0.1
           </span>
