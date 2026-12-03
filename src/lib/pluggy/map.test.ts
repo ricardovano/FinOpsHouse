@@ -121,3 +121,16 @@ test("categorias conhecidas são traduzidas e desconhecidas ignoradas", () => {
   assert.equal(mapCategoryHint("Categoria Nova"), undefined);
   assert.equal(mapCategoryHint(null), undefined);
 });
+
+test("pagamento de fatura vira sugestão de transferência", () => {
+  const row = mapPluggyTransaction(
+    transaction({
+      description: "Pagamento de fatura Fatura Paga",
+      category: null,
+      operationType: "PAGAMENTO_FATURA",
+    }),
+    "CHECKING",
+  );
+  assert.ok(row);
+  assert.equal(row.categoryHint, "Pagamento de fatura");
+});

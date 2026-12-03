@@ -112,13 +112,26 @@ export function mapPluggyTransaction(
       ? "POSTED"
       : "PENDING";
 
+  const operationType = normalizeText(transaction.operationType ?? "");
+  const normalizedDescription = normalizeText(description);
+  const isCreditCardPayment =
+    operationType === "pagamento_fatura" ||
+    operationType === "pagamento de fatura" ||
+    (normalizedDescription.includes("pagamento") &&
+      normalizedDescription.includes("fatura"));
+
   return {
     postedAt,
     amountCents,
     description: description.slice(0, 300),
     rawDescription: transaction.descriptionRaw?.slice(0, 1000) ?? undefined,
     externalId: `pluggy-${transaction.id}`.slice(0, 200),
-    categoryHint: mapCategoryHint(transaction.category),
+    // A quitação da fatura é transferência entre conta e cartão. Assim, as
+    // compras individuais continuam sendo despesas, mas o pagamento não
+    // duplica o gasto no orçamento.
+    categoryHint: isCreditCardPayment
+      ? "Pagamento de fatura"
+      : mapCategoryHint(transaction.category),
     status,
     providerId: transaction.providerId ?? undefined,
   };
