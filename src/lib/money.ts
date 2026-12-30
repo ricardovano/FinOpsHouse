@@ -34,8 +34,8 @@ export function formatPercent(value: number, digits = 0): string {
 }
 
 /**
- * Converte texto monetário em centavos. Aceita "1.234,56", "1234.56",
- * "R$ 1.234,56", "-45,90" e "(45,90)".
+ * Converts monetary text to cents. Accepts "1.234,56", "1234.56",
+ * "R$ 1.234,56", "-45,90", and "(45,90)".
  */
 export function parseAmountToCents(input: string | number): number {
   if (typeof input === "number") {

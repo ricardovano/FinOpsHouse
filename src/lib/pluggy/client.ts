@@ -1,19 +1,20 @@
 import "server-only";
 
 /**
- * Cliente mínimo da API da Pluggy.
+ * Minimal Pluggy API client.
  *
- * O caminho suportado aqui é o **Meu Pluggy** (uso pessoal): o vínculo com o
- * banco é feito no Meu Pluggy e depois autorizado no Dashboard da Pluggy pelo
- * conector "MeuPluggy". O resultado é um `itemId` por banco, que guardamos em
+ * The supported flow here is **Meu Pluggy** (personal use): the bank link is
+ * created in Meu Pluggy and then authorized in the Pluggy Dashboard through the
+ * "MeuPluggy" connector. This yields an `itemId` per bank, which we store in
  * `BankConnection`.
  *
- * Não usamos `GET /v2/items`: a listagem é opt-in e responde 403 no plano
- * gratuito/Meu Pluggy. O `itemId` é informado uma única vez ao conectar.
+ * We try `GET /v2/items` to discover items, but listing is opt-in on some plans
+ * and can return 403 on the free/Meu Pluggy plan, in which case the `itemId`
+ * can be entered manually when connecting.
  */
 
 const DEFAULT_BASE_URL = "https://api.pluggy.ai";
-const API_KEY_TTL_MS = 110 * 60 * 1000; // a chave oficial dura 2h
+const API_KEY_TTL_MS = 110 * 60 * 1000; // the official key lasts 2h
 const REQUEST_TIMEOUT_MS = 30_000;
 
 export type PluggyItem = {
@@ -159,7 +160,7 @@ async function readError(response: Response) {
       body.codeDescription ?? (body.code ? String(body.code) : undefined);
     message = body.message ?? detail;
   } catch {
-    // resposta sem JSON (timeout, HTML de proxy etc.)
+    // non-JSON response (timeout, proxy HTML, etc.)
   }
 
   if (response.status === 429) {
@@ -220,8 +221,8 @@ async function getApiKey(force = false) {
 }
 
 /**
- * GET/POST autenticado. Renova a chave uma vez quando a Pluggy responde 401
- * (chave expirada ou revogada).
+ * Authenticated GET/POST. Refreshes the API key once when Pluggy responds 401
+ * (expired or revoked key).
  */
 export async function pluggyFetch<T>(
   path: string,
@@ -274,9 +275,9 @@ export function getPluggyItem(itemId: string) {
 }
 
 /**
- * Lista os itens da aplicação. Em alguns planos esse recurso é opt-in e
- * responde 403 (`LIST_ITEMS_FEATURE_NOT_ENABLED`); nesse caso a tela de
- * conexões continua funcionando com o `itemId` informado manualmente.
+ * Lists the application's items. On some plans this feature is opt-in and
+ * returns 403 (`LIST_ITEMS_FEATURE_NOT_ENABLED`); in that case the connections
+ * screen still works with a manually entered `itemId`.
  */
 export async function listPluggyItems(maxPages = 50): Promise<PluggyItem[]> {
   let path = "/v2/items";
@@ -312,17 +313,17 @@ function toDateParam(date: Date) {
 
 export type TransactionQuery = {
   accountId: string;
-  /** Primeira carga: filtra pela data da transação (yyyy-mm-dd). */
+  /** Initial load: filters by transaction date (yyyy-mm-dd). */
   dateFrom?: Date;
   dateTo?: Date;
-  /** Sincronizações seguintes: pega o que chegou depois, mesmo com data antiga. */
+  /** Subsequent syncs: fetches what arrived later, even with an older date. */
   createdAtFrom?: Date;
   maxPages?: number;
 };
 
 /**
- * Percorre todas as páginas de `/v2/transactions` (500 por página).
- * O `next` já vem pronto para ser anexado ao path.
+ * Iterates through all pages of `/v2/transactions` (500 per page).
+ * The `next` value is ready to be appended to the path.
  */
 export async function listPluggyTransactions(
   params: TransactionQuery,

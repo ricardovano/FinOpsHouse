@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { IngestionError } from "@/lib/ingestion/types";
 import { PluggyError } from "./client";
 
-/** Traduz erros da Pluggy/ingestão em respostas JSON amigáveis para a UI. */
+/** Translates Pluggy/ingestion errors into UI-friendly JSON responses. */
 export function pluggyErrorResponse(error: unknown) {
   if (error instanceof IngestionError) {
     return NextResponse.json({ error: error.message }, { status: 400 });

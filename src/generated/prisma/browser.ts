@@ -24,7 +24,7 @@ export * from './enums';
 export type Household = Prisma.HouseholdModel
 /**
  * Model HouseholdSetup
- * Configuração fechada da casa (uma linha por household).
+ * Household setup configuration (one row per household).
  */
 export type HouseholdSetup = Prisma.HouseholdSetupModel
 /**
@@ -44,7 +44,7 @@ export type Session = Prisma.SessionModel
 export type Account = Prisma.AccountModel
 /**
  * Model BankConnection
- * Vínculo entre uma conta do provedor (ex.: Pluggy/Meu Pluggy) e uma conta local.
+ * Link between a provider account (e.g., Pluggy/Meu Pluggy) and a local account.
  */
 export type BankConnection = Prisma.BankConnectionModel
 /**
@@ -64,7 +64,7 @@ export type Transaction = Prisma.TransactionModel
 export type Budget = Prisma.BudgetModel
 /**
  * Model Goal
- * Reservas / objetivos da família (ex.: reserva de emergência, viagem).
+ * Family savings goals / reserves (e.g., emergency fund, trip).
  */
 export type Goal = Prisma.GoalModel
 /**

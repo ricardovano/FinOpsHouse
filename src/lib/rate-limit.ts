@@ -8,8 +8,8 @@ const buckets = globalForLimiter.finopsLimiter ?? new Map<string, Bucket>();
 globalForLimiter.finopsLimiter = buckets;
 
 /**
- * Rate limit simples em memória (suficiente para uma instância única).
- * Para múltiplas instâncias, trocar por Redis/Upstash.
+ * Simple in-memory rate limit (sufficient for a single instance).
+ * For multiple instances, switch to Redis/Upstash.
  */
 export function checkRateLimit(
   key: string,

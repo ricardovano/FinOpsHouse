@@ -1,193 +1,230 @@
 # FinOps House
 
-Portal financeiro da família: orçamento, gastos, reservas e contas em um painel único, com autenticação por membro e importação de extratos bancários.
+Family finance portal: budgets, spending, savings goals, accounts, and loan balances in a single dashboard, with per-member authentication, bank statement imports, and Open Finance synchronization via Pluggy (Meu Pluggy).
+
+> **Note:** Project documentation is written in English, while the application UI and default categories are in Brazilian Portuguese (`pt-BR`), using BRL currency and the `America/Sao_Paulo` timezone.
 
 ## Stack
 
 - **Next.js 16** (App Router, Turbopack, React 19)
 - **TypeScript**
-- **SQLite + Prisma 7** (driver adapter `better-sqlite3`)
-- **Tailwind CSS 4** com um design system próprio (sem bibliotecas de UI)
-- **lucide-react** para ícones
-- **bcryptjs** para senhas e sessões no banco
-- **zod** para validação das server actions e da ingestão
+- **SQLite + Prisma 7** (driver adapter `@prisma/adapter-better-sqlite3`)
+- **Tailwind CSS 4** with a custom design system (no UI component library)
+- **lucide-react** for icons
+- **bcryptjs** for password hashing (database-backed sessions)
+- **zod** for validating server actions and ingestion payloads
 
-## Como rodar
+## Getting started
 
-Pré-requisito: Node.js 20.9 ou superior.
+Requirements: Node.js `^20.19`, `^22.12`, or `>=24.0` (required by Prisma 7; Next.js 16 itself requires `>=20.9.0`).
 
 ```bash
 npm install
 
-# copie as variáveis de ambiente
+# Copy the environment template (.env is gitignored; never commit real secrets)
 cp .env.example .env
 
-# gera o Prisma Client, aplica as migrations e carrega os dados de demonstração
+# Generate Prisma Client, apply migrations, and seed demo data if the database is empty
 npm run setup
 
 npm run dev
 ```
 
-Abra [http://localhost:3200](http://localhost:3200).
+Open [http://localhost:3200](http://localhost:3200) (`dev` and `start` both run on port `3200`).
 
-### Credenciais de demonstração
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-| Membro | E-mail | Permissão |
+### Initial sign-in and demo seed
+
+The seed (`prisma/seed.ts`) is **non-destructive**: it checks whether any household already exists and **skips immediately** if the database has been initialized, so it can never overwrite real accounts, transactions, or Pluggy connections. `npm run db:seed` does **not** reset or reload data. To wipe and recreate a local database from scratch, use `npm run db:reset` (this **permanently deletes all local data** via `prisma migrate reset --force` and then runs the seed).
+
+When run against an empty database, the seed creates a household (`SEED_HOUSEHOLD_NAME`, default `"Casa de Demonstração"`), 4 members covering all roles, 5 accounts, default categories, budgets for the last 3 months, 4 savings goals, categorization rules, and a deterministic set of demo transactions spread over 4 months.
+
+Seeded users (override the admin email with `SEED_ADMIN_EMAIL`):
+
+| Member | Default email | Role / permission |
 | --- | --- | --- |
-| Administrador | `admin@finopshouse.local` | Administrador |
-| Membro Demo | `membro@finopshouse.local` | Membro |
-| Leitor Demo 1 | `leitor1@finopshouse.local` | Somente leitura |
-| Leitor Demo 2 | `leitor2@finopshouse.local` | Somente leitura |
+| Administrador | `admin@finopshouse.local` | `ADMIN` (full access) |
+| Membro Demo | `membro@finopshouse.local` | `MEMBER` (read/write financial data) |
+| Leitor Demo 1 | `leitor1@finopshouse.local` | `VIEWER` (read-only) |
+| Leitor Demo 2 | `leitor2@finopshouse.local` | `VIEWER` (read-only) |
 
-Senha inicial: definida por `SEED_DEMO_PASSWORD` ou gerada aleatoriamente e exibida no console do seed.
+**Password:** no password is hardcoded in the repository.
 
-O seed cria a casa **Casa de Demonstração**, 5 contas, categorias, orçamentos dos últimos 3 meses, 4 reservas, regras de categorização e cerca de 110 transações distribuídas em 4 meses.
+- Set `SEED_DEMO_PASSWORD` in `.env` before running the seed to choose the initial password for all 4 seeded users (use at least 8 characters).
+- If `SEED_DEMO_PASSWORD` is unset or empty, a cryptographically random password is generated and printed **once** to the terminal at the end of the seed run (`Initial password (all 4 seeded users): ...`).
+
+Change passwords after signing in under **Settings** (`/settings`, minimum 8 characters). Existing databases are never affected by seed configuration changes.
+
+## Environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes (via `prisma.config.ts`) | SQLite URL, default `"file:./prisma/dev.db"`. Relative paths are resolved from the project root for both Prisma CLI and the app runtime. |
+| `COOKIE_SECURE` | No | Set to `"true"` to force `Secure` on the session cookie when HTTPS is terminated outside a proxy that sends `x-forwarded-proto` (e.g., direct TLS on Node). |
+| `PLUGGY_CLIENT_ID` | For Open Finance | Pluggy application Client ID from [dashboard.pluggy.ai](https://dashboard.pluggy.ai). Leave unset to use manual file imports only. |
+| `PLUGGY_CLIENT_SECRET` | For Open Finance | Pluggy application Client Secret. Keep only in `.env` (never committed). |
+| `PLUGGY_API_URL` | No | Overrides the Pluggy API base URL (default `https://api.pluggy.ai`), e.g. for a sandbox or proxy. |
+| `SEED_ADMIN_EMAIL` | No | Initial admin email used by the seed on an empty database (default `admin@finopshouse.local`). |
+| `SEED_DEMO_PASSWORD` | No | Initial password for the 4 seeded users. If unset, a random password is generated and printed to the console. |
+| `SEED_HOUSEHOLD_NAME` | No | Initial household name used by the seed (default `"Casa de Demonstração"`). |
+| `FGTS_BALANCE_CENTS` | No | Optional manual FGTS balance in integer cents (read server-side). When set to a non-negative integer, the dashboard shows an FGTS card; otherwise the card is hidden. |
+
+Restart the dev server after changing `.env` values.
 
 ## Scripts
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Build de produção |
-| `npm start` | Serve o build |
-| `npm run typecheck` | Checagem de tipos |
+| `npm run dev` | Development server with Turbopack on port 3200 |
+| `npm run build` | Production build |
+| `npm start` | Serve production build on port 3200 |
+| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
 | `npm run lint` | ESLint |
-| `npm test` | Testes unitários (`node --test` + tsx) |
-| `npm run db:generate` | Gera o Prisma Client |
-| `npm run db:migrate` | Cria/aplica migrations em desenvolvimento |
-| `npm run db:seed` | Recarrega os dados de demonstração |
-| `npm run db:reset` | Recria o banco do zero + seed |
-| `npm run db:studio` | Prisma Studio |
+| `npm test` | Unit tests (`node --test` with `tsx`) |
+| `npm run db:generate` | Generate Prisma Client into `src/generated/prisma` (tracked in the repo) |
+| `npm run db:migrate` | Create/apply migrations in development (`prisma migrate dev`) |
+| `npm run db:push` | Push schema directly to the database (`prisma db push`) |
+| `npm run db:seed` | Run `prisma db seed` — seeds **only** if no household exists; never resets data |
+| `npm run db:reset` | **Destructive:** drops and recreates the database, applies migrations, and runs seed |
+| `npm run db:studio` | Open Prisma Studio |
+| `npm run setup` | `prisma generate && prisma migrate deploy && prisma db seed` |
 
-## Estrutura
+## Project structure
 
 ```
 prisma/
-  schema.prisma          # modelo de dados
-  migrations/            # migrations versionadas
-  seed.ts                # demo determinístico
+  schema.prisma          # data model and enums
+  migrations/            # versioned SQL migrations
+  seed.ts                # deterministic, non-destructive demo seed
 src/
   app/
-    (app)/               # área autenticada
-      dashboard/         # KPIs, tendências, orçamento, últimas transações
-      transactions/      # filtros, tabela, categoria inline, paginação
-      budgets/           # limites por categoria + copiar mês anterior
-      goals/             # reservas e aportes
-      accounts/          # contas, saldos e histórico de importação
-      import/            # assistente de importação (upload → preview → commit)
-      categories/        # categorias e regras de categorização
-      settings/          # casa, membros, permissões e senha
-    actions/             # server actions (auth, contas, transações, etc.)
+    login/               # sign-in page and form
+    (app)/               # authenticated area
+      dashboard/         # KPIs, budgets, category breakdown, loan payoff progress
+      transactions/      # filters, table, inline category changes
+      budgets/           # monthly category limits and copy actions
+      goals/             # savings goals / reserves and contributions
+      accounts/          # accounts, balances, and import history
+      connections/       # Pluggy (Meu Pluggy) linking, sync, and unlinking
+      import/            # import wizard (upload -> preview -> commit)
+      categories/        # categories and categorization rules
+      settings/          # household name, members, roles, and password change
+    actions/             # server actions (auth, budgets, accounts, settings, etc.)
     api/
-      events/            # SSE para atualização em tempo real
-      import/            # preview e commit da ingestão
-  components/            # UI, gráficos SVG, diálogos, sidebar
+      events/            # SSE stream for real-time UI refresh
+      import/            # preview and commit endpoints
+      pluggy/            # items listing, link, and sync endpoints
+  components/            # UI primitives, SVG charts, dialogs, sidebar, live sync
+  generated/prisma/      # generated Prisma Client (regenerate with db:generate)
   lib/
-    auth.ts              # sessões, guards e permissões
-    finance.ts           # agregações usadas pelas páginas
-    ingestion/           # adapters OFX/CSV/JSON + serviço de importação
-    money.ts, dates.ts   # centavos e calendário (America/São_Paulo)
-prisma.config.ts         # configuração do Prisma CLI
+    auth.ts              # sessions, guards, roles, password hashing
+    finance.ts           # financial aggregations and dashboard Pluggy loan queries
+    categorize.ts        # rule engine and default rules
+    ingestion/           # OFX/CSV/JSON adapters, decoding, import service
+    pluggy/              # Pluggy HTTP client, mapping, and sync service
+    money.ts, dates.ts   # integer cents helpers and America/Sao_Paulo calendar
+prisma.config.ts         # Prisma CLI configuration (schema, migrations, seed command)
 ```
 
-## Modelo financeiro
+## Financial model
 
-- Valores são **inteiros em centavos**. Negativo = saída, positivo = entrada.
-- Datas de transação são normalizadas para **meia-noite UTC**; o mês corrente é calculado no fuso `America/Sao_Paulo`.
-- **Transferências** entram no saldo das contas, mas ficam fora de receita, despesa e taxa de poupança. O filtro usa a categoria com `kind = TRANSFER`.
-- O saldo de uma conta é `openingBalanceCents + soma das transações`, exceto em contas conectadas por Open Finance, que usam o saldo informado pelo banco (`externalBalanceCents`).
-- Limites de orçamento são por categoria e por mês (chave única `categoryId + month`).
+- Amounts are stored as **integer cents**. Negative = outflow, positive = inflow.
+- Transaction dates are normalized to **UTC midnight**; the current month and month ranges are computed in the `America/Sao_Paulo` timezone.
+- **Transfers** affect account balances but are excluded from income, expense, and savings-rate totals via categories with `kind = TRANSFER`.
+- A local account's balance is `openingBalanceCents + sum(transactions)`, except Open Finance-linked accounts, which display the institution-reported balance (`externalBalanceCents`).
+- Budget limits are per category and month (unique `categoryId + month`). Budget spending includes **pending** commitments such as credit card purchases not yet posted on a bill. Limits can be copied from the previous month or replicated across the reference month and the previous five months (existing limits are never overwritten).
+- Loans on the dashboard come from connected Pluggy items (`getDashboardPluggyLoans` in `src/lib/finance.ts`): home financing (`FINANCIAMENTO_HABITACIONAL`), active consigned payroll loans (`CONSIGNACAO` with outstanding balance and remaining installments), and vehicle loans (`VEICULO` in the loan type). Contracts not exposed by the institution show an informational empty state.
 
-## Importação de extratos
+## Statement imports
 
-Fluxo do MVP:
+Flow:
 
-1. Upload em `/import` com a conta de destino.
-2. `POST /api/import/preview` decodifica o arquivo, detecta o adapter e devolve uma prévia normalizada.
-3. O assistente permite desmarcar linhas, ajustar categorias e ver duplicadas.
-4. `POST /api/import/commit` grava tudo em transação, cria um `ImportBatch` e publica o evento SSE.
+1. Upload a file in `/import` and choose the target account (max file size 10 MB, max 5,000 transactions per file).
+2. `POST /api/import/preview` decodes the file, detects the adapter, and returns a normalized preview.
+3. The wizard lets you uncheck rows, adjust categories, and review duplicates.
+4. `POST /api/import/commit` writes rows in a database transaction, records an `ImportBatch`, and publishes an SSE event.
 
-Adapters em `src/lib/ingestion/`:
+Adapters in `src/lib/ingestion/`:
 
 - `ofx.ts` — OFX/QFX (tags `STMTTRN`, `DTPOSTED`, `TRNAMT`, `FITID`)
-- `csv.ts` — CSV/TXT com detecção de separador, colunas e valores brasileiros; suporta débito/crédito separados
-- `json.ts` — lista normalizada de transações, pensada para API/MCP
+- `csv.ts` — CSV/TXT with delimiter and column detection, Brazilian-formatted amounts, and separate debit/credit columns
+- `json.ts` — normalized transaction list (also used as the entry point for API/MCP-style payloads: map a provider response to `{ date, amount, description, externalId, category? }`)
 
-Deduplicação usa `externalId` por conta (`@@unique([accountId, externalId])`). O OFX usa o `FITID`; CSV/JSON geram um identificador estável a partir de data, valor, descrição e ocorrência. Ao commitar, linhas já existentes são ignoradas.
+Encoding: files are decoded as strict UTF-8 first, falling back to `windows-1252` for Brazilian bank exports.
 
-Categorização automática:
+Deduplication uses `externalId` per account (`@@unique([accountId, externalId])`). OFX uses `FITID`; CSV/JSON derive a stable identifier from date, amount, description, and occurrence. Rows already present in the account are skipped on commit.
 
-- A categoria sugerida pelo arquivo tem prioridade.
-- Depois, a primeira regra ativa que combinar (menor `priority` primeiro).
-- Regras aceitam `CONTAINS`, `STARTS_WITH` e `REGEX`, com texto normalizado (sem acentos e sem caixa).
+Automatic categorization:
 
-## Open Finance com Meu Pluggy
+- A category hint from the file (matched by name) takes priority when present.
+- Otherwise, the first enabled rule that matches wins (lowest `priority` value first).
+- Rules support `CONTAINS`, `STARTS_WITH`, and `REGEX`, matched against normalized text (lowercase, accent-stripped). Invalid regex patterns are ignored without aborting the import.
 
-O portal lê contas de Itaú, Nubank e outras instituições pela API oficial da [Pluggy](https://pluggy.ai), usando o plano gratuito **Meu Pluggy** (uso pessoal, até 5 conexões do mesmo titular).
+## Open Finance with Meu Pluggy
 
-O vínculo é feito **fora do portal**:
+The portal reads bank accounts and credit cards (e.g. Itaú, Nubank, and other supported institutions) through the official [Pluggy](https://pluggy.ai) API using the **Meu Pluggy** personal-use model. Bank linking and consent happen **outside** this portal.
 
-1. Crie a conta gratuita em [meu.pluggy.ai](https://meu.pluggy.ai) e conecte seus bancos.
-2. No [dashboard.pluggy.ai](https://dashboard.pluggy.ai), crie uma aplicação e copie **Client ID** e **Client Secret**.
-3. Ative o conector **MeuPluggy** nessa aplicação e autorize cada banco já conectado.
-4. Em **Conexões** (`/connections`), clique em **Buscar conexões** e conecte o item encontrado. Se a listagem não estiver habilitada para a aplicação, copie o `itemId` e use o campo manual.
+Setup:
 
-Configure as credenciais no `.env` e reinicie o servidor:
+1. Create a free account at [meu.pluggy.ai](https://meu.pluggy.ai) and connect your banks there.
+2. In [dashboard.pluggy.ai](https://dashboard.pluggy.ai), create an application and copy its **Client ID** and **Client Secret**.
+3. Enable the **MeuPluggy** connector on that application and authorize the banks you already connected in Meu Pluggy.
+4. Add `PLUGGY_CLIENT_ID` and `PLUGGY_CLIENT_SECRET` to `.env` and restart the server.
+5. Open **Connections** (`/connections`), click **Buscar conexões** to find authorized items, or paste an `itemId` manually. Connecting validates the item, creates matching local accounts and `BankConnection` rows, and runs the initial sync.
 
-```bash
-PLUGGY_CLIENT_ID="..."
-PLUGGY_CLIENT_SECRET="..."
-```
+How synchronization works:
 
-Como funciona:
+- `GET /api/pluggy/items` lists unlinked application items via Pluggy `GET /v2/items`. Item listing is **opt-in** on some plans and can return `403` (`LIST_ITEMS_FEATURE_NOT_ENABLED`); in that case, use manual `itemId` entry (you only need to enter it once per item).
+- `POST /api/pluggy/link` accepts `{ "itemId": "..." }` and creates local `BANK`/`CREDIT` accounts for the item. The initial sync fetches up to 365 days of transaction history (the history window provided by Pluggy).
+- `POST /api/pluggy/sync` accepts an optional `{ "connectionId": "..." }` to sync one connection, or `{}` to sync all connections for the household. Updates are **on demand** (via the Sync buttons in the UI); there is no built-in webhook receiver or scheduler.
+- Incremental syncs merge two queries: items created recently (`createdAtFrom` over the last 7 days, catching late-arriving entries) and a date-based re-read of the last 45 days (catching `PENDING -> POSTED` transitions and amount/date/description updates). Results are deduplicated by Pluggy transaction ID.
+- On credit cards, open-bill `PENDING` purchases are imported as `PENDING` because they are useful for budgeting. On checking accounts, `PENDING` entries (usually future scheduled transfers) are ignored.
+- Credit card purchases are stored as negative amounts (expenses); card bill payments are mapped to the transfer category so paying a bill does not double-count spending. Credit card balances are stored as negative debt (`externalBalanceCents`).
+- Syncing never deletes local transactions and never overwrites a category manually chosen in the portal (nor notes). A bank category hint or local rule only fills transactions that still have no category.
+- Disconnecting removes the `BankConnection` link and clears `externalBalanceCents` (so the account falls back to `openingBalanceCents + sum(transactions)`), but keeps the local account and all imported transaction history.
+- Pluggy API keys are cached in memory with a TTL below their 2-hour lifetime and refreshed once automatically on a `401` response.
 
-- `GET /api/pluggy/items` busca automaticamente os itens da aplicação quando a listagem está habilitada.
-- `POST /api/pluggy/link` valida o `itemId`, cria a conta local e o `BankConnection`, e dispara a primeira sincronização (365 dias).
-- `POST /api/pluggy/sync` sincroniza uma conexão (`connectionId`) ou todas. Não há webhook: a atualização é sob demanda pelo botão **Sincronizar**.
-- A sincronização incremental busca o que chegou recentemente (`createdAtFrom` de 7 dias) e relê os últimos 45 dias para refletir `PENDING → POSTED`.
-- Em cartão de crédito, compras da fatura aberta entram como **Pendente**; em conta corrente, `PENDING` (agendamentos futuros) é ignorado.
-- O saldo exibido vem do banco (`externalBalanceCents`); no cartão, a dívida é armazenada como valor negativo.
-- Desconectar remove apenas o vínculo; contas e transações já importadas continuam no histórico.
-- A sincronização é incremental e não apaga transações locais. Categoria escolhida no portal e anotações nunca são sobrescritas; uma categoria do banco só preenche uma transação que ainda esteja sem categoria.
+## Real-time updates
 
-O plano gratuito não expõe `GET /v2/items` (listagem opt-in), por isso o `itemId` é informado manualmente. Categorização automática da Pluggy é recurso pago e normalmente vem nula — as regras da casa continuam valendo.
+Mutations publish events to an in-process `EventEmitter`. `GET /api/events` exposes a per-household Server-Sent Events (SSE) stream, and the `LiveSync` component calls `router.refresh()` when household data changes so open tabs stay up to date.
 
-## Tempo real
+## Security and permissions
 
-As mutações publicam eventos em um `EventEmitter` interno. O endpoint `/api/events` expõe um stream SSE por casa, e o componente `LiveSync` chama `router.refresh()` quando algo muda. É a base para futuras integrações que empurram dados (API/MCP/Open Finance).
+- **Sessions:** 30-day lifetime. The browser receives a random token in the `httpOnly` cookie `finops_session`; the database stores only its SHA-256 hash.
+- **Secure cookies:** `Secure` is set automatically when the request arrives over HTTPS (`x-forwarded-proto`) or when `COOKIE_SECURE=true`, allowing HTTP login on a trusted local network.
+- **Passwords:** hashed with bcrypt (cost factor 12). Password changes and new members require at least 8 characters and at most 100 characters.
+- **Login rate limiting:** in-memory per-email limiter (8 attempts per 10 minutes; reset on successful login). Suitable for a single instance.
+- **Household isolation:** every query and mutation is scoped by the session user's `householdId`.
+- **Roles:**
+  - `ADMIN` — manages household settings and members in addition to financial data.
+  - `MEMBER` — creates and edits financial data, imports statements, and syncs connections.
+  - `VIEWER` — read-only access.
+- The last remaining administrator cannot be demoted or removed.
+- Protected API routes require a valid session, and write endpoints (`import`, `pluggy/link`, `pluggy/sync`) require write permission (`ADMIN` or `MEMBER`).
 
-## Segurança e permissões
-
-- Sessões de 30 dias: token aleatório no cookie `httpOnly` `finops_session`; o banco guarda apenas o hash SHA-256.
-- O cookie recebe `Secure` automaticamente quando a requisição chega por HTTPS (via `x-forwarded-proto`) ou quando `COOKIE_SECURE=true`; assim o login também funciona em HTTP na rede local.
-- Senhas com bcrypt (custo 12).
-- Toda consulta é filtrada pelo `householdId` da sessão.
-- Papéis: `ADMIN` gerencia casa e membros; `MEMBER` cria e edita dados financeiros; `VIEWER` apenas consulta.
-- A última pessoa administradora não pode ser rebaixada nem removida.
-- Rotas de API de importação exigem sessão e permissão de escrita.
-
-## Testes
+## Tests
 
 ```bash
 npm test
 ```
 
-Cobrem dinheiro (`parseAmountToCents`, formatação), calendário, regras de categorização, totais financeiros, os adapters OFX/CSV e o mapeamento da Pluggy (sinal de cartão, datas, `PENDING`, `externalId` e saldo).
+The suite covers money parsing/formatting, calendar helpers, categorization rules, financial totals, the OFX and CSV adapters, and Pluggy mapping (credit card sign, date preservation, `PENDING` handling, `externalId`, and balances).
+
+## Known limitations
+
+- Local SQLite is intended for a single household on a single server instance; it is not designed for large-scale concurrent multi-tenant workloads.
+- File imports are manual, and Pluggy sync is on demand (no scheduled job or webhook handler in the app).
+- Meu Pluggy is a personal-use plan (up to 5 bank connections for the same holder), and `GET /v2/items` discovery depends on the application/plan having item listing enabled.
+- Pluggy's automatic transaction categorization is a paid feature and is usually `null` on Meu Pluggy; local categorization rules handle this.
+- Reconnecting a bank in Meu Pluggy can produce new transaction IDs at the provider; the app does not perform attribute-based reconciliation across reconnects.
+- SSE events and rate-limit buckets live in process memory. Running multiple server instances would require an external broker (e.g. Redis) and a shared rate-limit store.
+- Switching from SQLite to PostgreSQL requires changing `provider` in `prisma/schema.prisma`, replacing the `better-sqlite3` driver adapter, and regenerating/rebuilding migrations accordingly.
 
 ## Roadmap
 
-- Ingestão via API autenticada e webhooks.
-- Servidor MCP para agentes financeiros consultarem e lançarem dados.
-- Open Finance: agendamento automático da sincronização (hoje sob demanda) e conciliação de transferências internas.
-- Metas com projeção automática e alertas de orçamento.
-- Relatórios exportáveis (CSV/PDF) e fechamento mensal.
-- Migração opcional de SQLite para Postgres (o schema já está preparado para relacionamentos e índices).
-
-## Limitações conhecidas
-
-- O MVP usa SQLite local; não há multiusuário concorrente de larga escala.
-- A importação por arquivo é manual; a sincronização Open Finance é sob demanda (sem webhook/agendador).
-- O Meu Pluggy limita a 5 conexões do mesmo titular e não expõe a listagem de itens (`GET /v2/items`).
-- Reconectar um banco no Meu Pluggy gera novos IDs de transação; o MVP não faz conciliação por atributos nesse caso.
-- O SSE é local ao processo; em múltiplas instâncias seria necessário um broker (ex.: Redis).
-- `npm audit` pode acusar uma dependência de desenvolvimento do CLI do Prisma; não afeta o runtime.
+- Authenticated API ingestion and webhook receivers.
+- MCP server for financial agents to query and post transactions.
+- Scheduled Open Finance sync and internal transfer reconciliation.
+- Goal projections and budget alerts.
+- Exportable reports (CSV/PDF) and monthly closing workflows.

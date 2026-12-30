@@ -7,9 +7,9 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 /**
- * O SQLite resolve caminhos relativos ao diretório de execução. O Prisma CLI
- * resolve `file:./prisma/dev.db` a partir da raiz do projeto, então fazemos o
- * mesmo aqui para runtime e CLI apontarem para o mesmo arquivo.
+ * SQLite resolves relative paths against the working directory. The Prisma CLI
+ * resolves `file:./prisma/dev.db` from the project root, so we do the same here
+ * to ensure runtime and CLI point to the same file.
  */
 function resolveDatabaseUrl() {
   const raw = process.env.DATABASE_URL ?? "file:./prisma/dev.db";

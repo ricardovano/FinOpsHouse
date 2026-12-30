@@ -90,6 +90,13 @@ export default async function DashboardPage({
     loan.type?.toUpperCase().includes("VEICULO"),
   );
 
+  const fgtsRaw = process.env.FGTS_BALANCE_CENTS?.trim();
+  const fgtsParsed = fgtsRaw ? Number(fgtsRaw) : Number.NaN;
+  const fgtsBalanceCents =
+    Number.isFinite(fgtsParsed) && fgtsParsed >= 0
+      ? Math.round(fgtsParsed)
+      : null;
+
   return (
     <div>
       <PageHeader
@@ -111,7 +118,12 @@ export default async function DashboardPage({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div
+        className={cn(
+          "grid gap-4 sm:grid-cols-2",
+          fgtsBalanceCents != null ? "xl:grid-cols-6" : "xl:grid-cols-5",
+        )}
+      >
         <StatCard
           label="Saldo consolidado"
           value={formatBRL(balanceCents)}
@@ -167,6 +179,15 @@ export default async function DashboardPage({
           icon={<CreditCard className="h-4 w-4" />}
           tone="expense"
         />
+        {fgtsBalanceCents != null ? (
+          <StatCard
+            label="Saldo FGTS"
+            value={formatBRL(fgtsBalanceCents)}
+            hint="Saldo informado"
+            icon={<Landmark className="h-4 w-4" />}
+            tone="income"
+          />
+        ) : null}
       </div>
 
       <Card className="mt-4 overflow-hidden">

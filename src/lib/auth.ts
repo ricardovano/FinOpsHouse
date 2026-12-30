@@ -24,9 +24,9 @@ function hashToken(token: string) {
 }
 
 /**
- * `Secure` só faz sentido quando a página chega por HTTPS. Como o portal pode
- * rodar em uma rede local via HTTP (ou atrás de um proxy que termina TLS),
- * detectamos o protocolo pelo proxy e permitimos forçar com COOKIE_SECURE=true.
+ * `Secure` only makes sense when the page is served over HTTPS. Because the portal
+ * can run on a local network over HTTP (or behind a TLS-terminating proxy),
+ * we detect the protocol via the proxy and allow forcing it with COOKIE_SECURE=true.
  */
 async function shouldUseSecureCookie() {
   if (process.env.COOKIE_SECURE === "true") return true;

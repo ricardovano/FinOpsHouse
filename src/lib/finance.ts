@@ -106,8 +106,8 @@ export async function getDashboardData(householdId: string, month: string) {
       include: { category: true, account: true },
       orderBy: { postedAt: "desc" },
     }),
-    // O orçamento considera também compromissos pendentes, principalmente
-    // compras de cartão ainda não lançadas na fatura.
+    // Budget totals also include pending commitments, mainly
+    // card purchases not yet posted on a bill.
     prisma.transaction.findMany({
       where: {
         account: { householdId },

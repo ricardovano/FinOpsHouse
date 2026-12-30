@@ -120,8 +120,8 @@ export async function copyBudgetsFromPrevious(formData: FormData) {
   );
 }
 
-/** Replica os limites do mês de referência nos cinco meses anteriores.
- * Limites já existentes nunca são sobrescritos. */
+/** Replicates the reference month's limits into the previous five months.
+ * Existing limits are never overwritten. */
 export async function copyBudgetsToLastSixMonths(formData: FormData) {
   const session = await requireWriter();
   const month = String(formData.get("month") ?? "");

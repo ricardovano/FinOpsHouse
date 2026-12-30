@@ -19,8 +19,8 @@ export function normalizeText(value: string) {
 }
 
 /**
- * Aplica a primeira regra que combinar, respeitando a prioridade (menor = antes).
- * Regex inválido é ignorado sem interromper a importação.
+ * Applies the first matching rule, respecting priority (lower = earlier).
+ * Invalid regex patterns are ignored without aborting the import.
  */
 export function applyRules(
   description: string,
@@ -52,7 +52,7 @@ export function applyRules(
   return null;
 }
 
-/** Regras padrão sugeridas para novas casas. */
+/** Default rules suggested for new households. */
 export const DEFAULT_RULES: {
   pattern: string;
   category: string;

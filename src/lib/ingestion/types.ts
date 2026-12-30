@@ -1,15 +1,15 @@
 import type { AccountType, ImportSource } from "@/generated/prisma/enums";
 
-/** Transação normalizada, independente do formato de origem. */
+/** Normalized transaction, independent of the source format. */
 export type RawTransaction = {
   postedAt: Date;
-  /** Valor assinado em centavos: negativo = saída, positivo = entrada. */
+  /** Signed amount in cents: negative = outflow, positive = inflow. */
   amountCents: number;
   description: string;
   rawDescription?: string;
-  /** Identificador estável para deduplicação. */
+  /** Stable identifier for deduplication. */
   externalId: string;
-  /** Nome de categoria vindo do arquivo, quando existir. */
+  /** Category name from the file, when available. */
   categoryHint?: string;
 };
 

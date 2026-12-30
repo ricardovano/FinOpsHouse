@@ -17,7 +17,7 @@ const prisma = new PrismaClient({
   adapter: new PrismaBetterSqlite3({ url }),
 });
 
-/* PRNG determinístico para que o demo seja sempre igual. */
+/* Deterministic PRNG so the demo dataset is always identical. */
 function mulberry32(seed: number) {
   return () => {
     seed |= 0;
@@ -58,22 +58,22 @@ function todayDay() {
 }
 
 async function main() {
-  // O seed só popula um banco realmente vazio. Nunca use um seed para
-  // "resetar" uma instalação existente: ela pode conter contas, transações e
-  // conexões reais importadas pelo Pluggy.
+  // The seed only populates a completely empty database. Never use a seed to
+  // "reset" an existing installation: it may hold accounts, transactions, and
+  // real connections imported via Pluggy.
   const existingHouseholds = await prisma.household.count();
   if (existingHouseholds > 0) {
     console.log(
-      "Banco já inicializado; seed ignorado para preservar todos os dados existentes.",
+      "Database already initialized; seed skipped to preserve existing data.",
     );
     return;
   }
 
-  console.log("Criando casa, membros e contas...");
+  console.log("Creating household, members, and accounts...");
 
   const household = await prisma.household.create({
     data: {
-      name: "Casa de Demonstração",
+      name: process.env.SEED_HOUSEHOLD_NAME?.trim() || "Casa de Demonstração",
       currency: "BRL",
     },
   });
@@ -86,16 +86,22 @@ async function main() {
     },
   });
 
-  const seedPassword =
-    process.env.SEED_DEMO_PASSWORD || randomBytes(12).toString("base64url");
-  const passwordHash = await bcrypt.hash(seedPassword, 12);
+  const adminEmail = (
+    process.env.SEED_ADMIN_EMAIL ?? "admin@finopshouse.local"
+  )
+    .trim()
+    .toLowerCase();
+  const initialPassword =
+    process.env.SEED_DEMO_PASSWORD?.trim() ||
+    randomBytes(12).toString("base64url");
+  const passwordHash = await bcrypt.hash(initialPassword, 12);
 
   const [adminUser] = await Promise.all([
     prisma.user.create({
       data: {
         householdId: household.id,
         name: "Administrador",
-        email: "admin@finopshouse.local",
+        email: adminEmail,
         passwordHash,
         role: "ADMIN",
         color: "#8b5cf6",
@@ -192,7 +198,7 @@ async function main() {
     accounts[seed.name] = account;
   }
 
-  console.log("Criando categorias...");
+  console.log("Creating categories...");
 
   const expenseCategories: [string, string, string][] = [
     ["Moradia", "#6366f1", "home"],
@@ -253,7 +259,7 @@ async function main() {
 
   const cat = (name: string) => categoryIds.get(name) ?? null;
 
-  console.log("Criando regras de categorização...");
+  console.log("Creating categorization rules...");
   for (const [index, rule] of DEFAULT_RULES.entries()) {
     const categoryId = cat(rule.category);
     if (!categoryId) continue;
@@ -286,7 +292,7 @@ async function main() {
     Outros: 30_000,
   };
 
-  console.log("Criando orçamentos...");
+  console.log("Creating budgets...");
   for (const offset of [-2, -1, 0]) {
     const key = monthKey(offset);
     for (const [category, limit] of Object.entries(budgetLimits)) {
@@ -303,7 +309,7 @@ async function main() {
     }
   }
 
-  console.log("Criando reservas...");
+  console.log("Creating savings goals...");
   const goalSeeds: {
     name: string;
     targetCents: number;
@@ -388,7 +394,7 @@ async function main() {
     }
   }
 
-  console.log("Gerando transações...");
+  console.log("Generating transactions...");
 
   let txIndex = 0;
 
@@ -648,7 +654,7 @@ async function main() {
       category: "Rendimentos",
     });
 
-    // Transferências entre contas (não entram nos totais de receita/despesa)
+    // Transfers between accounts (excluded from income/expense totals)
     await addTransaction({
       ...m(6),
       account: "Conta Corrente Nubank",
@@ -680,7 +686,7 @@ async function main() {
     });
   }
 
-  // Uma viagem pontual para dar contexto ao orçamento de viagem.
+  // A one-off trip to give context to the travel budget.
   await addTransaction({
     month: monthKey(-2),
     day: 14,
@@ -690,9 +696,10 @@ async function main() {
     category: "Viagem",
   });
 
-  console.log(`Seed concluído: ${txIndex} transações.`);
-  console.log("Initial admin login: admin@finopshouse.local");
-  console.log(`Initial password (all seeded users): ${seedPassword}`);
+  console.log(`Seed complete: ${txIndex} transactions.`);
+  console.log(`Initial admin login: ${adminEmail}`);
+  console.log(`Initial password (all 4 seeded users): ${initialPassword}`);
+  console.log("Change these passwords in Settings after signing in.");
 }
 
 main()

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model BankConnection
- * Vínculo entre uma conta do provedor (ex.: Pluggy/Meu Pluggy) e uma conta local.
+ * Link between a provider account (e.g., Pluggy/Meu Pluggy) and a local account.
  */
 export type BankConnectionModel = runtime.Types.Result.DefaultSelection<Prisma.$BankConnectionPayload>
 

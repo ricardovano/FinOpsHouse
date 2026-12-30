@@ -20,7 +20,7 @@ function detectDelimiter(content: string) {
   return counts[0].count > 0 ? counts[0].delimiter : ";";
 }
 
-/** Parser de CSV com suporte a campos entre aspas e aspas escapadas (""). */
+/** CSV parser supporting quoted fields and escaped quotes (""). */
 export function parseCsvRows(content: string, delimiter: string): CsvRow[] {
   const rows: CsvRow[] = [];
   let row: string[] = [];

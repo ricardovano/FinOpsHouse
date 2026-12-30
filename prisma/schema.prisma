@@ -68,7 +68,7 @@ model Household {
   connections BankConnection[]
 }
 
-/// Configuração fechada da casa (uma linha por household).
+/// Household setup configuration (one row per household).
 model HouseholdSetup {
   id                 String    @id @default(cuid())
   householdId        String    @unique
@@ -116,7 +116,7 @@ model Account {
   openingBalanceCents Int         @default(0)
   archived            Boolean     @default(false)
   lastImportAt        DateTime?
-  /// Saldo informado pelo provedor (Open Finance), já no sinal do app.
+  /// Balance reported by the provider (Open Finance), already in the app's sign convention.
   externalBalanceCents Int?
   externalBalanceAt    DateTime?
   createdAt           DateTime    @default(now())
@@ -129,7 +129,7 @@ model Account {
   @@index([householdId])
 }
 
-/// Vínculo entre uma conta do provedor (ex.: Pluggy/Meu Pluggy) e uma conta local.
+/// Link between a provider account (e.g., Pluggy/Meu Pluggy) and a local account.
 model BankConnection {
   id                String           @id @default(cuid())
   householdId       String
@@ -210,7 +210,7 @@ model Budget {
   @@index([householdId, month])
 }
 
-/// Reservas / objetivos da família (ex.: reserva de emergência, viagem).
+/// Family savings goals / reserves (e.g., emergency fund, trip).
 model Goal {
   id          String    @id @default(cuid())
   householdId String

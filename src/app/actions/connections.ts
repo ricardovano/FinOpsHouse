@@ -5,8 +5,8 @@ import { prisma } from "@/lib/db";
 import { notify } from "@/lib/action-helpers";
 
 /**
- * Remove o vínculo com o provedor. As contas locais e as transações já
- * importadas são mantidas — desconectar não apaga histórico financeiro.
+ * Removes the link with the provider. Local accounts and already-imported
+ * transactions are kept — disconnecting never erases financial history.
  */
 export async function disconnectPluggyConnection(formData: FormData) {
   const session = await requireWriter();
@@ -21,7 +21,7 @@ export async function disconnectPluggyConnection(formData: FormData) {
 
   await prisma.$transaction([
     prisma.bankConnection.delete({ where: { id: connection.id } }),
-    // Volta a usar o saldo calculado a partir das transações importadas.
+    // Switch back to the balance calculated from imported transactions.
     prisma.account.update({
       where: { id: connection.accountId },
       data: { externalBalanceCents: null, externalBalanceAt: null },

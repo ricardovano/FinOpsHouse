@@ -35,7 +35,7 @@ export function isValidMonthKey(value: string | undefined | null): value is stri
   return !!value && MONTH_RE.test(value);
 }
 
-/** Mês corrente no fuso da família (America/Sao_Paulo), no formato YYYY-MM. */
+/** Current month in the family's timezone (America/Sao_Paulo), formatted as YYYY-MM. */
 export function currentMonthKey(): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: TZ,
@@ -57,7 +57,7 @@ export function resolveMonth(value: string | undefined | null): string {
   return isValidMonthKey(value) ? value : currentMonthKey();
 }
 
-/** Limites do mês: [início, início do mês seguinte). Datas em UTC. */
+/** Month bounds: [start, start of next month). Dates in UTC. */
 export function monthRange(month: string): { start: Date; end: Date } {
   const [year, m] = month.split("-").map(Number);
   return {
@@ -122,7 +122,7 @@ export function formatWeekdayBR(date: Date | string): string {
     .replace(".", "");
 }
 
-/** Converte "YYYY-MM-DD" em Date UTC (meia-noite). */
+/** Converts "YYYY-MM-DD" to a UTC Date (midnight). */
 export function parseDateKey(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!match) return null;

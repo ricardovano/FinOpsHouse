@@ -1377,7 +1377,7 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     archived: boolean
     lastImportAt: Date | null
     /**
-     * Saldo informado pelo provedor (Open Finance), já no sinal do app.
+     * Balance reported by the provider (Open Finance), already in the app's sign convention.
      */
     externalBalanceCents: number | null
     externalBalanceAt: Date | null

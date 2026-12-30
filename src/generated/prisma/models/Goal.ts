@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Goal
- * Reservas / objetivos da família (ex.: reserva de emergência, viagem).
+ * Family savings goals / reserves (e.g., emergency fund, trip).
  */
 export type GoalModel = runtime.Types.Result.DefaultSelection<Prisma.$GoalPayload>
 

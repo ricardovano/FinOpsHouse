@@ -30,9 +30,9 @@ function parseJsonDate(value: string | undefined): Date | null {
 }
 
 /**
- * Adapter para payloads JSON normalizados. É o ponto de entrada para
- * integrações via API/MCP e Open Finance: basta mapear a resposta do provedor
- * para `{ date, amount, description, externalId, category? }`.
+ * Adapter for normalized JSON payloads. It is the entry point for
+ * API/MCP and Open Finance integrations: map the provider response
+ * to `{ date, amount, description, externalId, category? }`.
  */
 export const jsonAdapter: StatementAdapter = {
   id: "json",

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model HouseholdSetup
- * Configuração fechada da casa (uma linha por household).
+ * Household setup configuration (one row per household).
  */
 export type HouseholdSetupModel = runtime.Types.Result.DefaultSelection<Prisma.$HouseholdSetupPayload>
 

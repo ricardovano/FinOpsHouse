@@ -23,11 +23,11 @@ import {
 } from "./map";
 
 const DAY_MS = 86_400_000;
-/** A Pluggy entrega até 12 meses de histórico na primeira carga. */
+/** Pluggy provides up to 12 months of history on the initial load. */
 const INITIAL_DAYS = 365;
-/** Releitura por data para pegar PENDING -> POSTED e ajustes de valor. */
+/** Date-based re-read to catch PENDING -> POSTED transitions and amount adjustments. */
 const REFRESH_DAYS = 45;
-/** Transações que chegam atrasadas, mas com data antiga (ex.: fatura fechada). */
+/** Transactions that arrive late but carry an older date (e.g., closed bill). */
 const CREATED_OVERLAP_DAYS = 7;
 
 const ACCOUNT_COLORS: Record<AccountType, string> = {
@@ -156,9 +156,9 @@ export async function listAvailablePluggyItems(params: {
 }
 
 /**
- * Vincula um item do conector MeuPluggy. O vínculo/consentimento acontece no
- * Meu Pluggy + Dashboard; aqui só persistimos o itemId e criamos as contas
- * locais correspondentes.
+ * Links an item from the MeuPluggy connector. Linking/consent happens in
+ * Meu Pluggy + Dashboard; here we only persist the itemId and create the
+ * corresponding local accounts.
  */
 export async function linkPluggyItem(params: {
   householdId: string;
@@ -409,8 +409,8 @@ export async function syncPluggyConnection(params: {
         ignored += 1;
         continue;
       }
-      // No cartão, compras da fatura aberta chegam como PENDING e são úteis.
-      // Em conta corrente, PENDING costuma ser agendamento futuro: fica fora.
+      // On cards, open-bill purchases arrive as PENDING and are useful.
+      // On checking accounts, PENDING is usually a future scheduled entry: skip it.
       if (row.status === "PENDING" && accountType !== "CREDIT_CARD") {
         ignored += 1;
         continue;
@@ -470,9 +470,9 @@ export async function syncPluggyConnection(params: {
         continue;
       }
 
-      // A categoria escolhida manualmente no portal é uma decisão local e
-      // nunca é substituída pelo provedor. Se ainda estiver vazia, porém,
-      // podemos preencher com a categoria do banco ou com uma regra local.
+      // A category manually chosen in the portal is a local decision and
+      // is never overwritten by the provider. If it is still empty, however,
+      // we can fill it from the bank category or a local rule.
       const nextCategoryId = resolveCategory(row, current.categoryId);
       const categoryChanged =
         !current.categoryId && Boolean(nextCategoryId);
@@ -537,8 +537,8 @@ export async function syncPluggyConnection(params: {
         });
 
         if (toCreate.length > 0) {
-          // SQLite tem limite de parâmetros por statement; fatias de 400 evitam
-          // "too many SQL variables" em extratos longos.
+          // SQLite limits parameters per statement; chunks of 400 avoid
+          // "too many SQL variables" on long statements.
           for (let index = 0; index < toCreate.length; index += 400) {
             await tx.transaction.createMany({
               data: toCreate

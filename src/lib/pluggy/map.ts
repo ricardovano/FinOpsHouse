@@ -19,8 +19,8 @@ export function mapPluggyAccountType(account: PluggyAccount): AccountType {
 }
 
 /**
- * A Pluggy devolve a data da instituição às 00:00Z. Usar `new Date()` direto
- * em um fuso a oeste de UTC recuaria um dia, então preservamos a parte da data.
+ * Pluggy returns the institution date at 00:00Z. Using `new Date()` directly
+ * in a timezone west of UTC would shift it back a day, so we preserve the date part.
  */
 export function mapPluggyDate(value: string): Date | null {
   const key = value.slice(0, 10);
@@ -30,8 +30,8 @@ export function mapPluggyDate(value: string): Date | null {
 }
 
 /**
- * Sinal no app: negativo = saída. Em contas BANK a Pluggy já segue esse
- * padrão; em cartão de crédito o positivo é a compra (aumenta a fatura).
+ * Sign convention in the app: negative = outflow. On BANK accounts Pluggy already
+ * follows this convention; on credit cards, positive is a purchase (increases the bill).
  */
 export function mapPluggyAmountCents(
   amount: number,
@@ -41,16 +41,16 @@ export function mapPluggyAmountCents(
   return accountType === "CREDIT_CARD" ? -cents : cents;
 }
 
-/** Saldo do banco no sinal do app (cartão sempre negativo = dívida). */
+/** Bank balance in the app's sign convention (card debt always negative). */
 export function mapPluggyBalanceCents(account: PluggyAccount) {
   const cents = toCents(account.balance);
   return account.type === "CREDIT" ? -Math.abs(cents) : cents;
 }
 
 /**
- * O categorizador da Pluggy é um recurso de plano pago e pode vir nulo no
- * Meu Pluggy. Quando vier, traduzimos as categorias mais comuns para os nomes
- * do seed; se não houver correspondência, as regras da casa decidem.
+ * Pluggy's categorizer is a paid-plan feature and may come back null on
+ * Meu Pluggy. When present, we translate the most common categories to the
+ * seed names; if there is no match, household rules decide.
  */
 const CATEGORY_HINTS: Record<string, string> = {
   transfer: "Transferência entre contas",
@@ -126,9 +126,9 @@ export function mapPluggyTransaction(
     description: description.slice(0, 300),
     rawDescription: transaction.descriptionRaw?.slice(0, 1000) ?? undefined,
     externalId: `pluggy-${transaction.id}`.slice(0, 200),
-    // A quitação da fatura é transferência entre conta e cartão. Assim, as
-    // compras individuais continuam sendo despesas, mas o pagamento não
-    // duplica o gasto no orçamento.
+    // Paying a bill is a transfer between checking account and card. This way,
+    // individual purchases remain expenses, but the payment does not
+    // double-count spending in the budget.
     categoryHint: isCreditCardPayment
       ? "Pagamento de fatura"
       : mapCategoryHint(transaction.category),

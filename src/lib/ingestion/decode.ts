@@ -1,6 +1,6 @@
 /**
- * Bancos brasileiros ainda exportam muitos CSV em Windows-1252/Latin-1.
- * Tentamos UTF-8 estrito primeiro e caímos para windows-1252 se falhar.
+ * Brazilian banks still export many CSV files in Windows-1252/Latin-1.
+ * Try strict UTF-8 first and fall back to windows-1252 if it fails.
  */
 export function decodeStatement(buffer: ArrayBuffer): string {
   try {
